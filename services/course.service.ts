@@ -7,11 +7,11 @@ export const courseKeys = {
   detail: (cId: number) => ["courses", cId] as const,
 };
 
-export function useGetAllCourses() {
+export function useGetAllCourses(page = 1, limit = 20) {
   return useQuery({
-    queryKey: courseKeys.all,
-    queryFn: () => courseApi.getAll(),
-    select: (res) => res.data.data,
+    queryKey: [...courseKeys.all, page, limit],
+    queryFn: () => courseApi.getAll(page, limit),
+    select: (res) => ({ data: res.data.data, pagination: res.data.pagination }),
   });
 }
 

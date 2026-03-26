@@ -7,11 +7,11 @@ export const levelKeys = {
   detail: (lId: number) => ["level", lId] as const,
 };
 
-export function useGetLevelsByCourse(cId: number) {
+export function useGetLevelsByCourse(cId: number, page = 1, limit = 20) {
   return useQuery({
-    queryKey: levelKeys.byCourse(cId),
-    queryFn: () => levelApi.getByCourse(cId),
-    select: (res) => res.data.data,
+    queryKey: [...levelKeys.byCourse(cId), page, limit],
+    queryFn: () => levelApi.getByCourse(cId, page, limit),
+    select: (res) => ({ data: res.data.data, pagination: res.data.pagination }),
     enabled: !!cId,
   });
 }

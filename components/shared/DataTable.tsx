@@ -5,7 +5,6 @@ import {
   flexRender,
   getCoreRowModel,
   getFilteredRowModel,
-  getPaginationRowModel,
   useReactTable,
   ColumnFiltersState,
 } from "@tanstack/react-table";
@@ -15,12 +14,15 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowLeft01Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons";
+import { Pagination } from "@/types/course.types";
 
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
   searchKey?: string;
   searchPlaceholder?: string;
+  pagination?: Pagination;
+  onPageChange?: (page: number) => void;
 }
 
 export function DataTable<TData, TValue>({
@@ -28,6 +30,8 @@ export function DataTable<TData, TValue>({
   data,
   searchKey,
   searchPlaceholder = "Search...",
+  pagination,
+  onPageChange,
 }: DataTableProps<TData, TValue>) {
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
 
@@ -36,11 +40,17 @@ export function DataTable<TData, TValue>({
     columns,
     getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
     onColumnFiltersChange: setColumnFilters,
     state: { columnFilters },
-    initialState: { pagination: { pageSize: 10 } },
+    manualPagination: true,
   });
+
+  const currentPage = pagination?.page ?? 1;
+  const totalPages = pagination?.totalPages ?? 1;
+  const total = pagination?.total ?? data.length;
+  const limit = pagination?.limit ?? data.length;
+  const from = total === 0 ? 0 : (currentPage - 1) * limit + 1;
+  const to = Math.min(currentPage * limit, total);
 
   return (
     <div className="flex flex-col gap-4">
@@ -105,23 +115,25 @@ export function DataTable<TData, TValue>({
       {/* Pagination */}
       <div className="flex items-center justify-between text-sm text-muted-foreground">
         <span>
-          Page {table.getState().pagination.pageIndex + 1} of{" "}
-          {Math.max(table.getPageCount(), 1)}
+          {total === 0 ? "No results" : `${from}–${to} of ${total}`}
         </span>
         <div className="flex items-center gap-1">
           <Button
             variant="outline"
             size="icon-sm"
-            onClick={() => table.previousPage()}
-            disabled={!table.getCanPreviousPage()}
+            onClick={() => onPageChange?.(currentPage - 1)}
+            disabled={!pagination?.hasPrev}
           >
             <HugeiconsIcon icon={ArrowLeft01Icon} className="size-3.5" />
           </Button>
+          <span className="px-2 text-xs">
+            {currentPage} / {totalPages}
+          </span>
           <Button
             variant="outline"
             size="icon-sm"
-            onClick={() => table.nextPage()}
-            disabled={!table.getCanNextPage()}
+            onClick={() => onPageChange?.(currentPage + 1)}
+            disabled={!pagination?.hasNext}
           >
             <HugeiconsIcon icon={ArrowRight01Icon} className="size-3.5" />
           </Button>

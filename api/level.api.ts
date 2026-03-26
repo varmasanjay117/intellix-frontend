@@ -1,12 +1,12 @@
 import { AxiosResponse } from "axios";
 import apiClient from "./axios";
 import { Level } from "@/types/level.types";
-import { ApiResponse } from "@/types/course.types";
+import { ApiResponse, PaginatedApiResponse } from "@/types/course.types";
 import { CreateLevelInput, UpdateLevelInput } from "@/schemas/level.schema";
 
 export const levelApi = {
-  getByCourse: (cId: number): Promise<AxiosResponse<ApiResponse<Level[]>>> =>
-    apiClient.get(`/courses/${cId}/levels`),
+  getByCourse: (cId: number, page = 1, limit = 20): Promise<AxiosResponse<PaginatedApiResponse<Level>>> =>
+    apiClient.get(`/courses/${cId}/levels`, { params: { page, limit } }),
 
   getById: (lId: number): Promise<AxiosResponse<ApiResponse<Level>>> =>
     apiClient.get(`/courses/levels/${lId}`),

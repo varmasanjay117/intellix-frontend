@@ -2,7 +2,11 @@ import { Sidebar } from "@/components/shared/Sidebar";
 import { AuthGuard } from "@/components/shared/AuthGuard";
 import { DashboardHeader } from "@/components/shared/DashboardHeader";
 
-export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+export default function DashboardLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <AuthGuard>
       <div className="flex h-screen overflow-hidden bg-[#f8fafc]">

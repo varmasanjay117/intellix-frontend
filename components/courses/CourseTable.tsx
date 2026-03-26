@@ -25,8 +25,11 @@ export function CourseTable({
   const router = useRouter();
   const [editingCourse, setEditingCourse] = useState<Course | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [page, setPage] = useState(1);
 
-  const { data: courses, isLoading } = useGetAllCourses();
+  const { data: result, isLoading } = useGetAllCourses(page);
+  const courses = result?.data;
+  const pagination = result?.pagination;
   const deleteMutation = useDeleteCourse();
 
   const handleEdit = (course: Course) => {
@@ -70,6 +73,8 @@ export function CourseTable({
           data={courses}
           searchKey="courseName"
           searchPlaceholder="Search courses..."
+          pagination={pagination}
+          onPageChange={setPage}
         />
       ) : (
         <EmptyState

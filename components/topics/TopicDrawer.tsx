@@ -21,6 +21,7 @@ import { Switch } from "@/components/ui/switch";
 import { Topic } from "@/types/topic.types";
 import { topicFormSchema, TopicFormValues } from "@/schemas/topic.schema";
 import { useCreateTopic, useUpdateTopic } from "@/services/topic.service";
+import { ImageUpload } from "@/components/shared/ImageUpload";
 
 interface TopicDrawerProps {
   open: boolean;
@@ -132,26 +133,11 @@ export function TopicDrawer({ open, onClose, topic, lId }: TopicDrawerProps) {
               )}
             </div>
 
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="icon">Icon URL</Label>
-              <Input
-                id="icon"
-                placeholder="https://example.com/icon.png"
-                {...register("icon")}
-              />
-              {errors.icon && (
-                <p className="text-xs text-destructive">{errors.icon.message}</p>
-              )}
-              {iconValue && !errors.icon && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={iconValue}
-                  alt="Icon preview"
-                  className="h-10 w-10 rounded-md border object-cover"
-                  onError={(e) => (e.currentTarget.style.display = "none")}
-                />
-              )}
-            </div>
+            <ImageUpload
+              value={iconValue}
+              onChange={(url) => setValue("icon", url, { shouldValidate: true })}
+              label="Icon"
+            />
 
             <div className="flex flex-col gap-1.5">
               <Label htmlFor="sequenceNo">Sequence No</Label>

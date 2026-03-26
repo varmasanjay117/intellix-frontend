@@ -1,11 +1,11 @@
 import { AxiosResponse } from "axios";
 import apiClient from "./axios";
-import { Course, ApiResponse } from "@/types/course.types";
+import { Course, ApiResponse, PaginatedApiResponse } from "@/types/course.types";
 import { CreateCourseInput, UpdateCourseInput } from "@/schemas/course.schema";
 
 export const courseApi = {
-  getAll: (): Promise<AxiosResponse<ApiResponse<Course[]>>> =>
-    apiClient.get("/courses"),
+  getAll: (page = 1, limit = 20): Promise<AxiosResponse<PaginatedApiResponse<Course>>> =>
+    apiClient.get("/courses", { params: { page, limit } }),
 
   getById: (cId: number): Promise<AxiosResponse<ApiResponse<Course>>> =>
     apiClient.get(`/courses/${cId}`),

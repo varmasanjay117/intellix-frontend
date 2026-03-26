@@ -22,8 +22,11 @@ export function LevelTable({ cId, drawerOpen, onCloseDrawer, onOpenDrawer }: Lev
   const router = useRouter();
   const [editingLevel, setEditingLevel] = useState<Level | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [page, setPage] = useState(1);
 
-  const { data: levels, isLoading } = useGetLevelsByCourse(cId);
+  const { data: result, isLoading } = useGetLevelsByCourse(cId, page);
+  const levels = result?.data;
+  const pagination = result?.pagination;
   const deleteMutation = useDeleteLevel(cId);
 
   const handleEdit = (level: Level) => setEditingLevel(level);
@@ -66,6 +69,8 @@ export function LevelTable({ cId, drawerOpen, onCloseDrawer, onOpenDrawer }: Lev
           data={levels}
           searchKey="levelName"
           searchPlaceholder="Search levels..."
+          pagination={pagination}
+          onPageChange={setPage}
         />
       ) : (
         <EmptyState

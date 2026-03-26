@@ -20,8 +20,11 @@ interface TopicTableProps {
 export function TopicTable({ lId, drawerOpen, onCloseDrawer, onOpenDrawer }: TopicTableProps) {
   const [editingTopic, setEditingTopic] = useState<Topic | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [page, setPage] = useState(1);
 
-  const { data: topics, isLoading } = useGetTopicsByLevel(lId);
+  const { data: result, isLoading } = useGetTopicsByLevel(lId, page);
+  const topics = result?.data;
+  const pagination = result?.pagination;
   const deleteMutation = useDeleteTopic(lId);
 
   const handleEdit = (topic: Topic) => setEditingTopic(topic);
@@ -59,6 +62,8 @@ export function TopicTable({ lId, drawerOpen, onCloseDrawer, onOpenDrawer }: Top
           data={topics}
           searchKey="topicName"
           searchPlaceholder="Search topics..."
+          pagination={pagination}
+          onPageChange={setPage}
         />
       ) : (
         <EmptyState

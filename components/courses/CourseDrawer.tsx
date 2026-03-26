@@ -21,6 +21,7 @@ import { Switch } from "@/components/ui/switch";
 import { Course } from "@/types/course.types";
 import { courseFormSchema, CourseFormValues } from "@/schemas/course.schema";
 import { useCreateCourse, useUpdateCourse } from "@/services/course.service";
+import { ImageUpload } from "@/components/shared/ImageUpload";
 
 interface CourseDrawerProps {
   open: boolean;
@@ -132,27 +133,12 @@ export function CourseDrawer({ open, onClose, course }: CourseDrawerProps) {
               )}
             </div>
 
-            {/* Icon URL */}
-            <div className="flex flex-col gap-1.5">
-              <Label htmlFor="icon">Icon URL</Label>
-              <Input
-                id="icon"
-                placeholder="https://example.com/icon.png"
-                {...register("icon")}
-              />
-              {errors.icon && (
-                <p className="text-xs text-destructive">{errors.icon.message}</p>
-              )}
-              {iconValue && !errors.icon && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={iconValue}
-                  alt="Icon preview"
-                  className="h-10 w-10 rounded-md border object-cover"
-                  onError={(e) => (e.currentTarget.style.display = "none")}
-                />
-              )}
-            </div>
+            {/* Icon Upload */}
+            <ImageUpload
+              value={iconValue}
+              onChange={(url) => setValue("icon", url, { shouldValidate: true })}
+              label="Icon"
+            />
 
             {/* Sequence No */}
             <div className="flex flex-col gap-1.5">
