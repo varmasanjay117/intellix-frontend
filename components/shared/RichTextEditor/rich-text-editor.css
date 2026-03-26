@@ -1,0 +1,127 @@
+.rich-text-content .ProseMirror {
+  padding: 12px 16px;
+  outline: none;
+  font-size: 0.875rem;
+  line-height: 1.7;
+}
+
+/* Placeholder */
+.rich-text-content .ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: var(--muted-foreground);
+  pointer-events: none;
+  height: 0;
+}
+
+/* Headings */
+.rich-text-content .ProseMirror h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  margin: 0.75em 0 0.25em;
+}
+.rich-text-content .ProseMirror h2 {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin: 0.6em 0 0.2em;
+}
+.rich-text-content .ProseMirror h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 0.5em 0 0.2em;
+}
+.rich-text-content .ProseMirror h4 {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0.4em 0 0.2em;
+}
+
+/* Lists */
+.rich-text-content .ProseMirror ul {
+  list-style-type: disc;
+  padding-left: 1.5rem;
+  margin: 0.4em 0;
+}
+.rich-text-content .ProseMirror ol {
+  list-style-type: decimal;
+  padding-left: 1.5rem;
+  margin: 0.4em 0;
+}
+.rich-text-content .ProseMirror li {
+  margin: 0.15em 0;
+}
+
+/* Blockquote */
+.rich-text-content .ProseMirror blockquote {
+  border-left: 3px solid var(--border);
+  padding-left: 1rem;
+  color: var(--muted-foreground);
+  font-style: italic;
+  margin: 0.5em 0;
+}
+
+/* Inline code */
+.rich-text-content .ProseMirror code {
+  background: var(--muted);
+  border-radius: 3px;
+  padding: 1px 5px;
+  font-family: ui-monospace, monospace;
+  font-size: 0.8em;
+}
+
+/* HR */
+.rich-text-content .ProseMirror hr {
+  border: none;
+  border-top: 1px solid var(--border);
+  margin: 1em 0;
+}
+
+/* Links */
+.rich-text-content .ProseMirror a {
+  color: var(--primary);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Images */
+.rich-text-content .ProseMirror img {
+  max-width: 100%;
+  border-radius: 6px;
+  cursor: pointer;
+  display: inline-block;
+}
+.rich-text-content .ProseMirror img.ProseMirror-selectednode {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Math nodes (Tiptap Mathematics extension) */
+.rich-text-content .ProseMirror .tiptap-mathematics-render {
+  cursor: pointer;
+  padding: 0 2px;
+  border-radius: 3px;
+  transition: background 0.15s;
+}
+.rich-text-content .ProseMirror .tiptap-mathematics-render:hover {
+  background: color-mix(in oklch, var(--primary) 8%, transparent);
+  outline: 1px dashed color-mix(in oklch, var(--primary) 40%, transparent);
+}
+.rich-text-content .ProseMirror .tiptap-mathematics-render.ProseMirror-selectednode {
+  outline: 2px solid var(--primary);
+}
+
+/* Highlight */
+.rich-text-content .ProseMirror mark {
+  border-radius: 2px;
+  padding: 0 2px;
+}
+
+/* Paragraph spacing */
+.rich-text-content .ProseMirror p {
+  margin: 0.2em 0;
+}
+
+/* Selection */
+.rich-text-content .ProseMirror ::selection {
+  background: color-mix(in oklch, var(--primary) 20%, transparent);
+}
