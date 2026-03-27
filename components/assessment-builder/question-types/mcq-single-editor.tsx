@@ -8,15 +8,6 @@ import { SortableList } from "@/components/assessment-builder/shared/sortable-li
 import type { McqSingleQuestion } from "@/components/assessment-builder/lib/types";
 import { createId, reorderItems } from "@/components/assessment-builder/lib/utils";
 import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectGroup,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
 
 export function McqSingleEditor({
   question,
@@ -30,11 +21,13 @@ export function McqSingleEditor({
     if (!over || active.id === over.id) {
       return;
     }
+
     const activeIndex = question.options.findIndex((item) => item.id === active.id);
     const overIndex = question.options.findIndex((item) => item.id === over.id);
     if (activeIndex === -1 || overIndex === -1) {
       return;
     }
+
     onChange({ ...question, options: reorderItems(question.options, activeIndex, overIndex) });
   };
 
@@ -48,17 +41,9 @@ export function McqSingleEditor({
               key={option.id}
               id={option.id}
               text={option.text}
-              checked={option.isCorrect}
+              checked={question.correctAnswer === option.id}
               control="radio"
-              onCheckedChange={() =>
-                onChange({
-                  ...question,
-                  options: question.options.map((item) => ({
-                    ...item,
-                    isCorrect: item.id === option.id,
-                  })),
-                })
-              }
+              onCheckedChange={() => onChange({ ...question, correctAnswer: option.id })}
               onTextChange={(value) =>
                 onChange({
                   ...question,
@@ -67,25 +52,21 @@ export function McqSingleEditor({
                   ),
                 })
               }
-              onDelete={() =>
+              onDelete={() => {
+                const nextOptions = question.options.filter((item) => item.id !== option.id);
                 onChange({
                   ...question,
-                  options: question.options.filter((item) => item.id !== option.id),
-                })
-              }
+                  options: nextOptions,
+                  correctAnswer:
+                    question.correctAnswer === option.id ? nextOptions[0]?.id ?? "" : question.correctAnswer,
+                });
+              }}
             />
           ))}
         </div>
       </SortableList>
 
-      <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
-        <div className="flex items-center gap-2">
-          <span className="text-sm font-medium text-slate-700">Answer with image</span>
-          <Switch
-            checked={question.answerWithImage}
-            onCheckedChange={(checked) => onChange({ ...question, answerWithImage: checked })}
-          />
-        </div>
+      <div className="flex justify-end">
         <Button
           type="button"
           variant="outline"
@@ -94,7 +75,7 @@ export function McqSingleEditor({
           onClick={() =>
             onChange({
               ...question,
-              options: [...question.options, { id: createId("option"), text: "", isCorrect: false }],
+              options: [...question.options, { id: createId("option"), text: "" }],
             })
           }
         >
@@ -105,29 +86,12 @@ export function McqSingleEditor({
 
       <QuestionFooterSettings>
         <PointsTimeRow
-          points={question.points}
-          estimationMinutes={question.estimationMinutes}
-          onPointsChange={(points) => onChange({ ...question, points })}
-          onEstimationMinutesChange={(estimationMinutes) => onChange({ ...question, estimationMinutes })}
-          prefix={
-            <div className="flex min-w-[190px] items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 px-3 py-2">
-              <span className="text-xs font-medium text-slate-500">Randomize order</span>
-              <Select
-                value={question.randomizeOptions ? "yes" : "no"}
-                onValueChange={(value) => onChange({ ...question, randomizeOptions: value === "yes" })}
-              >
-                <SelectTrigger className="h-8 border-none bg-white shadow-none">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectGroup>
-                    <SelectItem value="no">No</SelectItem>
-                    <SelectItem value="yes">Yes</SelectItem>
-                  </SelectGroup>
-                </SelectContent>
-              </Select>
-            </div>
-          }
+          marks={question.marks}
+          negativeMarks={question.negativeMarks}
+          timeLimit={question.timeLimit}
+          onPointsChange={(marks) => onChange({ ...question, marks })}
+          onNegativeMarksChange={(negativeMarks) => onChange({ ...question, negativeMarks })}
+          onTimeLimitChange={(timeLimit) => onChange({ ...question, timeLimit })}
         />
       </QuestionFooterSettings>
     </div>

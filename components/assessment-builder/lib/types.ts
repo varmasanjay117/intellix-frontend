@@ -4,84 +4,77 @@ export type QuestionType =
   | "TRUE_FALSE"
   | "FILL_BLANK"
   | "SHORT_ANSWER"
-  | "INTEGER"
-  | "VIDEO"
-  | "AUDIO";
+  | "INTEGER";
+
+export type DifficultyLevel = "EASY" | "MEDIUM" | "HARD";
+export type BloomsLevel =
+  | "REMEMBER"
+  | "UNDERSTAND"
+  | "APPLY"
+  | "ANALYZE"
+  | "EVALUATE"
+  | "CREATE";
+export type QuestionStatus =
+  | "DRAFT"
+  | "REVIEW"
+  | "PUBLISHED"
+  | "REJECTED"
+  | "ARCHIVED";
 
 export type QuestionOption = {
   id: string;
   text: string;
-  isCorrect: boolean;
 };
 
-export type FillBlankSegment =
-  | { kind: "text"; value: string }
-  | { kind: "blank"; id: string; answer: string };
-
-export type FillBlankAnswerOption = {
+type BaseQuestion = {
   id: string;
-  text: string;
-  isCorrect?: boolean;
-};
-
-export type BaseQuestion = {
-  id: string;
-  title: string;
-  required: boolean;
-  points: number;
-  estimationMinutes: number;
+  questionText: string;
+  explanation: string;
+  hint: string;
   type: QuestionType;
+  difficulty: DifficultyLevel;
+  bloomsLevel: BloomsLevel | null;
+  marks: number;
+  negativeMarks: number;
+  timeLimit: number | null;
+  tags: string[];
+  language: string;
+  source: string;
+  status: QuestionStatus;
+  isPremium: boolean;
 };
 
 export type McqSingleQuestion = BaseQuestion & {
   type: "MCQ_SINGLE";
-  randomizeOptions: boolean;
-  answerWithImage: boolean;
   options: QuestionOption[];
+  correctAnswer: string;
 };
 
 export type McqMultipleQuestion = BaseQuestion & {
   type: "MCQ_MULTIPLE";
-  randomizeOptions: boolean;
-  answerWithImage: boolean;
   options: QuestionOption[];
+  correctAnswer: string[];
 };
 
 export type TrueFalseQuestion = BaseQuestion & {
   type: "TRUE_FALSE";
-  correctAnswer: boolean;
+  correctAnswer: "true" | "false";
 };
 
 export type FillBlankQuestion = BaseQuestion & {
   type: "FILL_BLANK";
-  textSegments: FillBlankSegment[];
-  answerOptions: FillBlankAnswerOption[];
+  correctAnswer: string[];
+  options: QuestionOption[];
 };
 
 export type ShortAnswerQuestion = BaseQuestion & {
   type: "SHORT_ANSWER";
-  placeholder?: string;
-  sampleAnswer?: string;
-  maxLength?: number;
+  correctAnswer: string;
 };
 
 export type IntegerQuestion = BaseQuestion & {
   type: "INTEGER";
-  correctAnswer: number | null;
-  minValue?: number;
-  maxValue?: number;
-};
-
-export type VideoQuestion = BaseQuestion & {
-  type: "VIDEO";
-  prompt: string;
-  maxDurationSec?: number;
-};
-
-export type AudioQuestion = BaseQuestion & {
-  type: "AUDIO";
-  prompt: string;
-  maxDurationSec?: number;
+  correctAnswer: string;
 };
 
 export type AssessmentQuestion =
@@ -90,6 +83,25 @@ export type AssessmentQuestion =
   | TrueFalseQuestion
   | FillBlankQuestion
   | ShortAnswerQuestion
-  | IntegerQuestion
-  | VideoQuestion
-  | AudioQuestion;
+  | IntegerQuestion;
+
+export type CreateQuestionPayload = {
+  pId?: number | null;
+  sequenceInPassage?: number | null;
+  questionText: string;
+  explanation?: string | null;
+  hint?: string | null;
+  type: QuestionType;
+  difficulty: DifficultyLevel;
+  bloomsLevel?: BloomsLevel | null;
+  marks: number;
+  negativeMarks: number;
+  timeLimit?: number | null;
+  options?: Array<{ id: string; text: string }> | null;
+  correctAnswer: string | string[];
+  tags?: string[] | null;
+  language: string;
+  source?: string | null;
+  status: QuestionStatus;
+  isPremium: boolean;
+};

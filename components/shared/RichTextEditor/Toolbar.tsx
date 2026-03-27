@@ -25,6 +25,7 @@ import {
   Redo,
   Type,
 } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { ToolbarButton } from "./ToolbarButton";
 import { ToolbarDivider } from "./ToolbarDivider";
@@ -37,9 +38,10 @@ interface ToolbarProps {
   editor: Editor;
   mathEdit?: MathEditState | null;
   onMathEditDone?: () => void;
+  className?: string;
 }
 
-export function Toolbar({ editor, mathEdit, onMathEditDone }: ToolbarProps) {
+export function Toolbar({ editor, mathEdit, onMathEditDone, className }: ToolbarProps) {
   const highlightColorRef = useRef<HTMLInputElement>(null);
   const textColorRef = useRef<HTMLInputElement>(null);
   const [highlightColor, setHighlightColor] = useState("#fef3c7");
@@ -47,7 +49,7 @@ export function Toolbar({ editor, mathEdit, onMathEditDone }: ToolbarProps) {
 
   return (
     <TooltipProvider delayDuration={400}>
-      <div className="flex flex-wrap items-center gap-0.5 border-b border-border px-2 py-1.5">
+      <div className={cn("flex flex-wrap items-center gap-0.5 border-b border-border px-2 py-1.5", className)}>
         {/* Group 1 — Inline marks */}
         <ToolbarButton
           onClick={() => editor.chain().focus().toggleBold().run()}

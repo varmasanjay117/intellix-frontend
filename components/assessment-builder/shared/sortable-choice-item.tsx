@@ -4,9 +4,9 @@ import type { ReactNode } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { GripVertical, Trash2 } from "lucide-react";
+import { RichTextEditor } from "@/components/shared/RichTextEditor";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
 export function SortableChoiceItem({
@@ -65,11 +65,14 @@ export function SortableChoiceItem({
         </button>
       )}
 
-      <Input
+      <RichTextEditor
         value={text}
-        onChange={(event) => onTextChange(event.target.value)}
-        className="h-10 border-none bg-white shadow-none"
+        onChange={onTextChange}
         placeholder="Choice text"
+        minHeight={40}
+        toolbarVisibility="focus"
+        className="flex-1 overflow-hidden rounded-2xl border-none bg-white shadow-none focus-within:ring-1 focus-within:ring-slate-300"
+        editorContentClassName="[&_.ProseMirror]:min-h-[40px] [&_.ProseMirror]:px-3 [&_.ProseMirror]:py-2.5 [&_.ProseMirror]:text-sm [&_.ProseMirror]:leading-6"
       />
 
       {badge}

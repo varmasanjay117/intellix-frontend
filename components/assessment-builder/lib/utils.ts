@@ -1,6 +1,6 @@
 import type {
   AssessmentQuestion,
-  AudioQuestion,
+  CreateQuestionPayload,
   FillBlankQuestion,
   IntegerQuestion,
   McqMultipleQuestion,
@@ -8,7 +8,7 @@ import type {
   QuestionOption,
   QuestionType,
   ShortAnswerQuestion,
-  VideoQuestion,
+  TrueFalseQuestion,
 } from "@/components/assessment-builder/lib/types";
 import { stripHtml } from "@/lib/strip-html";
 
@@ -27,116 +27,87 @@ export function reorderItems<T>(items: T[], activeIndex: number, overIndex: numb
 }
 
 export function getQuestionPreview(question: AssessmentQuestion) {
-  switch (question.type) {
-    case "VIDEO":
-    case "AUDIO":
-      return stripHtml(question.prompt || question.title || "Untitled prompt");
-    case "FILL_BLANK":
-      return question.textSegments
-        .map((segment, index) => (segment.kind === "text" ? segment.value : `Blank ${index + 1}`))
-        .join(" ")
-        .trim();
-    default:
-      return stripHtml(question.title || "Untitled question");
-  }
+  return stripHtml(question.questionText || "Untitled question");
 }
 
-function createOption(text: string, isCorrect = false): QuestionOption {
-  return { id: createId("option"), text, isCorrect };
+function createOption(text: string): QuestionOption {
+  return { id: createId("option"), text };
+}
+
+function createBaseQuestion(type: QuestionType, index: number) {
+  return {
+    id: createId("question"),
+    questionText: `<p>New question ${index}</p>`,
+    explanation: "<p>Explain why this answer is correct.</p>",
+    hint: "",
+    type,
+    difficulty: "MEDIUM" as const,
+    bloomsLevel: null,
+    marks: 1,
+    negativeMarks: 0,
+    timeLimit: null,
+    tags: [],
+    language: "en",
+    source: "",
+    status: "PUBLISHED" as const,
+    isPremium: false,
+  };
 }
 
 export function createQuestionByType(type: QuestionType, index: number): AssessmentQuestion {
-  const base = {
-    id: createId("question"),
-    title: `New question ${index}`,
-    required: false,
-    points: 1,
-    estimationMinutes: 1,
-    type,
-  } as const;
+  const base = createBaseQuestion(type, index);
 
   switch (type) {
     case "MCQ_SINGLE":
       return {
         ...base,
         type,
-        randomizeOptions: false,
-        answerWithImage: false,
         options: [
-          createOption("Option A", true),
+          createOption("Option A"),
           createOption("Option B"),
           createOption("Option C"),
           createOption("Option D"),
         ],
+        correctAnswer: "",
       } satisfies McqSingleQuestion;
     case "MCQ_MULTIPLE":
       return {
         ...base,
         type,
-        randomizeOptions: false,
-        answerWithImage: false,
         options: [
-          createOption("Option A", true),
-          createOption("Option B", true),
+          createOption("Option A"),
+          createOption("Option B"),
           createOption("Option C"),
           createOption("Option D"),
         ],
+        correctAnswer: [],
       } satisfies McqMultipleQuestion;
     case "TRUE_FALSE":
       return {
         ...base,
         type,
-        correctAnswer: true,
-      };
+        correctAnswer: "true",
+      } satisfies TrueFalseQuestion;
     case "FILL_BLANK":
       return {
         ...base,
         type,
-        title: "Design systems help teams maintain consistency by defining reusable components and shared standards.",
-        textSegments: [
-          { kind: "text", value: "Design systems help teams maintain" },
-          { kind: "blank", id: createId("blank"), answer: "consistency" },
-          { kind: "text", value: "by defining reusable" },
-          { kind: "blank", id: createId("blank"), answer: "components" },
-          { kind: "text", value: "and shared standards." },
-        ],
-        answerOptions: [
-          { id: createId("answer"), text: "consistency", isCorrect: true },
-          { id: createId("answer"), text: "components", isCorrect: true },
-          { id: createId("answer"), text: "campaigns", isCorrect: false },
-          { id: createId("answer"), text: "spreadsheets", isCorrect: false },
-        ],
+        questionText: "<p>Complete the blanks in this sentence.</p>",
+        correctAnswer: ["Answer 1"],
+        options: [],
       } satisfies FillBlankQuestion;
     case "SHORT_ANSWER":
       return {
         ...base,
         type,
-        placeholder: "Share a concise design rationale...",
-        sampleAnswer: "",
-        maxLength: 280,
+        correctAnswer: "",
       } satisfies ShortAnswerQuestion;
     case "INTEGER":
       return {
         ...base,
         type,
-        correctAnswer: null,
-        minValue: 0,
-        maxValue: 100,
+        correctAnswer: "",
       } satisfies IntegerQuestion;
-    case "VIDEO":
-      return {
-        ...base,
-        type,
-        prompt: "Record a short explanation of your approach.",
-        maxDurationSec: 120,
-      } satisfies VideoQuestion;
-    case "AUDIO":
-      return {
-        ...base,
-        type,
-        prompt: "Share an audio reflection on your decision process.",
-        maxDurationSec: 90,
-      } satisfies AudioQuestion;
   }
 }
 
@@ -145,9 +116,46 @@ export function convertQuestionType(question: AssessmentQuestion, type: Question
   return {
     ...next,
     id: question.id,
-    title: question.title,
-    required: question.required,
-    points: question.points,
-    estimationMinutes: question.estimationMinutes,
+    questionText: question.questionText,
+    explanation: question.explanation,
+    hint: question.hint,
+    difficulty: question.difficulty,
+    bloomsLevel: question.bloomsLevel,
+    marks: question.marks,
+    negativeMarks: question.negativeMarks,
+    timeLimit: question.timeLimit,
+    tags: question.tags,
+    language: question.language,
+    source: question.source,
+    status: question.status,
+    isPremium: question.isPremium,
   } as AssessmentQuestion;
+}
+
+export function questionToPayload(question: AssessmentQuestion): CreateQuestionPayload {
+  const payload: CreateQuestionPayload = {
+    questionText: question.questionText,
+    explanation: question.explanation || null,
+    hint: question.hint || null,
+    type: question.type,
+    difficulty: question.difficulty,
+    bloomsLevel: question.bloomsLevel,
+    marks: question.marks,
+    negativeMarks: question.negativeMarks,
+    timeLimit: question.timeLimit,
+    correctAnswer: question.correctAnswer,
+    language: question.language,
+    source: question.source || null,
+    status: question.status,
+    isPremium: question.isPremium,
+    tags: question.tags.length > 0 ? question.tags : null,
+  };
+
+  if ("options" in question) {
+    payload.options = question.options.length > 0 ? question.options : null;
+  } else {
+    payload.options = null;
+  }
+
+  return payload;
 }

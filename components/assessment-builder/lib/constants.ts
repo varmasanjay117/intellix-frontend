@@ -7,8 +7,6 @@ export const QUESTION_TYPE_OPTIONS: Array<{ value: QuestionType; label: string; 
   { value: "FILL_BLANK", label: "Fill in the Blank", shortLabel: "Fill Blank" },
   { value: "SHORT_ANSWER", label: "Short Answer", shortLabel: "Short Answer" },
   { value: "INTEGER", label: "Integer", shortLabel: "Integer" },
-  { value: "VIDEO", label: "Video Response", shortLabel: "Video" },
-  { value: "AUDIO", label: "Audio Response", shortLabel: "Audio" },
 ];
 
 export const QUESTION_TYPE_LABELS = Object.fromEntries(
@@ -22,6 +20,4 @@ export const QUESTION_TYPE_TONES = {
   FILL_BLANK: "bg-amber-50 text-amber-700",
   SHORT_ANSWER: "bg-sky-50 text-sky-700",
   INTEGER: "bg-violet-50 text-violet-700",
-  VIDEO: "bg-rose-50 text-rose-700",
-  AUDIO: "bg-cyan-50 text-cyan-700",
 } as const satisfies Record<QuestionType, string>;

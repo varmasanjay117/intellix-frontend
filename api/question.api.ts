@@ -1,6 +1,6 @@
 import { AxiosResponse } from "axios";
 import apiClient from "./axios";
-import { Question, Passage } from "@/types/question.types";
+import { Question, Passage, CreateBulkQuestionsInput } from "@/types/question.types";
 import { ApiResponse, PaginatedApiResponse } from "@/types/course.types";
 
 interface QuestionListParams {
@@ -28,6 +28,11 @@ interface PassageListParams {
 }
 
 export const questionApi = {
+  createBulkQuestions: (
+    data: CreateBulkQuestionsInput
+  ): Promise<AxiosResponse<ApiResponse<Question[]>>> =>
+    apiClient.post("/questions/bulk", data),
+
   getAllQuestions: (
     params: QuestionListParams = {}
   ): Promise<AxiosResponse<PaginatedApiResponse<Question>>> =>

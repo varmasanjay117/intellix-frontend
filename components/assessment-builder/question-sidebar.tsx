@@ -13,6 +13,7 @@ export function QuestionSidebar() {
   const selectedQuestionId = useAssessmentBuilderStore((state) => state.selectedQuestionId);
   const selectQuestion = useAssessmentBuilderStore((state) => state.selectQuestion);
   const addQuestion = useAssessmentBuilderStore((state) => state.addQuestion);
+  const deleteQuestion = useAssessmentBuilderStore((state) => state.deleteQuestion);
   const reorderQuestions = useAssessmentBuilderStore((state) => state.reorderQuestions);
 
   const handleDragEnd = (event: DragEndEvent) => {
@@ -47,6 +48,7 @@ export function QuestionSidebar() {
                 index={index}
                 selected={question.id === selectedQuestionId}
                 onClick={() => selectQuestion(question.id)}
+                onDelete={() => deleteQuestion(question.id)}
               />
             ))}
           </div>

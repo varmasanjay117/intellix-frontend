@@ -19,8 +19,11 @@ export function QuestionTypeSelector({
   onChange: (value: QuestionType) => void;
 }) {
   return (
-    <Select value={value} onValueChange={(next) => onChange(next as QuestionType)}>
-      <SelectTrigger className="h-10 min-w-[200px] rounded-full border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-[0.12em] text-slate-600">
+    <Select
+      value={value}
+      onValueChange={(next) => onChange(next as QuestionType)}
+    >
+      <SelectTrigger className="h-10 min-w-50 rounded-full border-slate-200 bg-slate-50 text-xs font-semibold uppercase tracking-[0.12em] text-slate-600">
         <SelectValue />
       </SelectTrigger>
       <SelectContent>

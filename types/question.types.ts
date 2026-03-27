@@ -21,6 +21,38 @@ export interface QuestionOption {
   isCorrect: boolean;
 }
 
+export interface CreateQuestionOption {
+  id: string;
+  text: string;
+}
+
+export interface CreateQuestionInput {
+  pId?: number | null;
+  sequenceInPassage?: number | null;
+  questionText: string;
+  explanation?: string | null;
+  hint?: string | null;
+  type: Exclude<QuestionType, "VIDEO" | "AUDIO">;
+  difficulty: DifficultyLevel;
+  bloomsLevel?: BloomsLevel | null;
+  marks: number;
+  negativeMarks: number;
+  timeLimit?: number | null;
+  options?: CreateQuestionOption[] | null;
+  correctAnswer: string | string[];
+  tags?: string[] | null;
+  language: string;
+  source?: string | null;
+  status: QuestionStatus;
+  isPremium: boolean;
+}
+
+export interface CreateBulkQuestionsInput {
+  questions: CreateQuestionInput[];
+  lId?: number | null;
+  tId?: number | null;
+}
+
 export interface Question {
   qId: number;
   questionId: string;       // "Q000001"

@@ -10,6 +10,8 @@ type AssessmentBuilderState = {
   selectedQuestionId: string;
   selectQuestion: (id: string) => void;
   addQuestion: (type?: QuestionType) => void;
+  deleteQuestion: (id: string) => void;
+  resetBuilder: () => void;
   updateQuestion: (
     id: string,
     updater: (question: AssessmentQuestion) => AssessmentQuestion,
@@ -29,6 +31,24 @@ export const useAssessmentBuilderStore = create<AssessmentBuilderState>((set) =>
         questions: [...state.questions, next],
         selectedQuestionId: next.id,
       };
+    }),
+  deleteQuestion: (id) =>
+    set((state) => {
+      const nextQuestions = state.questions.filter((question) => question.id !== id);
+      const nextSelectedId =
+        state.selectedQuestionId === id
+          ? nextQuestions[0]?.id ?? ""
+          : state.selectedQuestionId;
+
+      return {
+        questions: nextQuestions,
+        selectedQuestionId: nextSelectedId,
+      };
+    }),
+  resetBuilder: () =>
+    set({
+      questions: mockQuestions,
+      selectedQuestionId: mockQuestions[0]?.id ?? "",
     }),
   updateQuestion: (id, updater) =>
     set((state) => ({

@@ -3,7 +3,7 @@ import { questionApi } from "@/api/question.api";
 import { levelApi } from "@/api/level.api";
 import { topicApi } from "@/api/topic.api";
 import { courseApi } from "@/api/course.api";
-import type { QuestionBankFilters } from "@/types/question.types";
+import type { CreateBulkQuestionsInput, QuestionBankFilters } from "@/types/question.types";
 
 export const questionKeys = {
   allQuestions: ["questions"] as const,
@@ -63,6 +63,16 @@ export function useDeleteQuestion() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (qId: number) => questionApi.deleteQuestion(qId),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: questionKeys.allQuestions });
+    },
+  });
+}
+
+export function useCreateBulkQuestions() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (data: CreateBulkQuestionsInput) => questionApi.createBulkQuestions(data),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: questionKeys.allQuestions });
     },

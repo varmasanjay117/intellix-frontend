@@ -2,7 +2,7 @@
 
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { EllipsisVertical, GripVertical } from "lucide-react";
+import { GripVertical, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { QUESTION_TYPE_LABELS, QUESTION_TYPE_TONES } from "@/components/assessment-builder/lib/constants";
@@ -15,11 +15,13 @@ export function QuestionListItem({
   index,
   selected,
   onClick,
+  onDelete,
 }: {
   question: AssessmentQuestion;
   index: number;
   selected: boolean;
   onClick: () => void;
+  onDelete: () => void;
 }) {
   const { setNodeRef, attributes, listeners, transform, transition, isDragging } = useSortable({
     id: question.id,
@@ -56,8 +58,17 @@ export function QuestionListItem({
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="flex items-center justify-between gap-2">
           <span className="text-xs font-semibold text-slate-400">{String(index + 1).padStart(2, "0")}</span>
-          <Button type="button" variant="ghost" size="icon-xs" className="rounded-full text-slate-400">
-            <EllipsisVertical />
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-xs"
+            className="rounded-full text-slate-400 hover:text-rose-600"
+            onClick={(event) => {
+              event.stopPropagation();
+              onDelete();
+            }}
+          >
+            <Trash2 />
           </Button>
         </div>
         <p className="truncate text-sm font-medium text-slate-800">{getQuestionPreview(question)}</p>

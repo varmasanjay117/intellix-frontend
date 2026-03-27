@@ -47,8 +47,10 @@ export interface RichTextEditorProps {
   maxHeight?: number;
   disabled?: boolean;
   className?: string;
+  editorContentClassName?: string;
   showCharCount?: boolean;
   maxLength?: number;
+  toolbarVisibility?: "always" | "focus" | "hidden";
 }
 
 export function RichTextEditor({
@@ -59,8 +61,10 @@ export function RichTextEditor({
   maxHeight,
   disabled = false,
   className,
+  editorContentClassName,
   showCharCount = false,
   maxLength,
+  toolbarVisibility = "always",
 }: RichTextEditorProps) {
   const [mathEdit, setMathEdit] = useState<MathEditState | null>(null);
 
@@ -173,21 +177,25 @@ export function RichTextEditor({
   return (
     <div
       className={cn(
-        "rounded-lg border border-input bg-background focus-within:ring-2 focus-within:ring-ring",
+        "group rounded-lg border border-input bg-background focus-within:ring-2 focus-within:ring-ring",
         disabled && "cursor-not-allowed opacity-60",
         className,
       )}
     >
-      {!disabled && (
+      {!disabled && toolbarVisibility !== "hidden" && (
         <Toolbar
           editor={editor}
           mathEdit={mathEdit}
           onMathEditDone={() => setMathEdit(null)}
+          className={cn(
+            toolbarVisibility === "focus" &&
+              "max-h-0 overflow-hidden border-b-0 px-0 py-0 opacity-0 transition-all group-focus-within:max-h-24 group-focus-within:border-b group-focus-within:px-2 group-focus-within:py-1.5 group-focus-within:opacity-100",
+          )}
         />
       )}
       <EditorContent
         editor={editor}
-        className="rich-text-content"
+        className={cn("rich-text-content", editorContentClassName)}
         style={{
           minHeight,
           maxHeight: maxHeight ?? undefined,

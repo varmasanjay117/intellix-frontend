@@ -1,4 +1,3 @@
-import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { QuestionFooterSettings } from "@/components/assessment-builder/question-footer-settings";
 import { PointsTimeRow } from "@/components/assessment-builder/shared/points-time-row";
@@ -14,43 +13,22 @@ export function ShortAnswerEditor({
 }) {
   return (
     <div className="flex flex-col gap-5">
-      <SectionLabel title="Answer settings" />
-      <div className="grid gap-4 rounded-[28px] border border-slate-200 bg-slate-50 p-4">
-        <div className="flex flex-col gap-2">
-          <span className="text-sm font-medium text-slate-700">Placeholder</span>
-          <Input
-            value={question.placeholder ?? ""}
-            onChange={(event) => onChange({ ...question, placeholder: event.target.value })}
-            className="h-11 border-none bg-white shadow-none"
-            placeholder="Write your answer..."
-          />
-        </div>
-        <div className="flex flex-col gap-2">
-          <span className="text-sm font-medium text-slate-700">Sample answer</span>
-          <Textarea
-            value={question.sampleAnswer ?? ""}
-            onChange={(event) => onChange({ ...question, sampleAnswer: event.target.value })}
-            className="min-h-[120px] border-none bg-white shadow-none"
-            placeholder="Provide an evaluation rubric or sample response..."
-          />
-        </div>
-        <div className="flex flex-col gap-2">
-          <span className="text-sm font-medium text-slate-700">Max length</span>
-          <Input
-            type="number"
-            value={question.maxLength ?? ""}
-            onChange={(event) => onChange({ ...question, maxLength: Number(event.target.value) || undefined })}
-            className="h-11 max-w-[200px] border-none bg-white shadow-none"
-          />
-        </div>
-      </div>
+      <SectionLabel title="Expected answer" />
+      <Textarea
+        value={question.correctAnswer}
+        onChange={(event) => onChange({ ...question, correctAnswer: event.target.value })}
+        className="min-h-[160px] rounded-[28px] border border-slate-200 bg-slate-50 p-4 shadow-none"
+        placeholder="Provide the expected short answer or rubric guidance..."
+      />
 
       <QuestionFooterSettings>
         <PointsTimeRow
-          points={question.points}
-          estimationMinutes={question.estimationMinutes}
-          onPointsChange={(points) => onChange({ ...question, points })}
-          onEstimationMinutesChange={(estimationMinutes) => onChange({ ...question, estimationMinutes })}
+          marks={question.marks}
+          negativeMarks={question.negativeMarks}
+          timeLimit={question.timeLimit}
+          onPointsChange={(marks) => onChange({ ...question, marks })}
+          onNegativeMarksChange={(negativeMarks) => onChange({ ...question, negativeMarks })}
+          onTimeLimitChange={(timeLimit) => onChange({ ...question, timeLimit })}
         />
       </QuestionFooterSettings>
     </div>

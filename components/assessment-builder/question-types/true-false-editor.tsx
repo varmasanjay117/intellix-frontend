@@ -6,9 +6,9 @@ import type { TrueFalseQuestion } from "@/components/assessment-builder/lib/type
 import { cn } from "@/lib/utils";
 
 const choices = [
-  { label: "True", value: true },
-  { label: "False", value: false },
-];
+  { label: "True", value: "true" },
+  { label: "False", value: "false" },
+] as const;
 
 export function TrueFalseEditor({
   question,
@@ -41,10 +41,12 @@ export function TrueFalseEditor({
 
       <QuestionFooterSettings>
         <PointsTimeRow
-          points={question.points}
-          estimationMinutes={question.estimationMinutes}
-          onPointsChange={(points) => onChange({ ...question, points })}
-          onEstimationMinutesChange={(estimationMinutes) => onChange({ ...question, estimationMinutes })}
+          marks={question.marks}
+          negativeMarks={question.negativeMarks}
+          timeLimit={question.timeLimit}
+          onPointsChange={(marks) => onChange({ ...question, marks })}
+          onNegativeMarksChange={(negativeMarks) => onChange({ ...question, negativeMarks })}
+          onTimeLimitChange={(timeLimit) => onChange({ ...question, timeLimit })}
         />
       </QuestionFooterSettings>
     </div>
