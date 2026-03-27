@@ -10,6 +10,7 @@ import type {
   ShortAnswerQuestion,
   VideoQuestion,
 } from "@/components/assessment-builder/lib/types";
+import { stripHtml } from "@/lib/strip-html";
 
 let idCounter = 0;
 
@@ -29,14 +30,14 @@ export function getQuestionPreview(question: AssessmentQuestion) {
   switch (question.type) {
     case "VIDEO":
     case "AUDIO":
-      return question.prompt || question.title || "Untitled prompt";
+      return stripHtml(question.prompt || question.title || "Untitled prompt");
     case "FILL_BLANK":
       return question.textSegments
         .map((segment, index) => (segment.kind === "text" ? segment.value : `Blank ${index + 1}`))
         .join(" ")
         .trim();
     default:
-      return question.title || "Untitled question";
+      return stripHtml(question.title || "Untitled question");
   }
 }
 

@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { QUESTION_TYPE_LABELS, QUESTION_TYPE_TONES } from "@/components/assessment-builder/lib/constants";
 import type { AssessmentQuestion } from "@/components/assessment-builder/lib/types";
+import { getQuestionPreview } from "@/components/assessment-builder/lib/utils";
 import { cn } from "@/lib/utils";
 
 export function QuestionListItem({
@@ -59,7 +60,7 @@ export function QuestionListItem({
             <EllipsisVertical />
           </Button>
         </div>
-        <p className="truncate text-sm font-medium text-slate-800">{question.title}</p>
+        <p className="truncate text-sm font-medium text-slate-800">{getQuestionPreview(question)}</p>
         <Badge className={cn("w-fit rounded-full px-2.5 py-1 text-[11px]", QUESTION_TYPE_TONES[question.type])}>
           {QUESTION_TYPE_LABELS[question.type]}
         </Badge>
