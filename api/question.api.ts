@@ -1,19 +1,37 @@
 import { AxiosResponse } from "axios";
 import apiClient from "./axios";
-import {
-  Question,
-  Passage,
-  QuestionFilters,
-} from "@/types/question.types";
+import { Question, Passage } from "@/types/question.types";
 import { ApiResponse, PaginatedApiResponse } from "@/types/course.types";
+
+interface QuestionListParams {
+  type?: string;
+  difficulty?: string;
+  status?: string;
+  bloomsLevel?: string;
+  isPremium?: boolean;
+  hasPassage?: boolean;
+  marksMin?: number;
+  marksMax?: number;
+  dateFrom?: string;
+  dateTo?: string;
+  tId?: number;
+  page?: number;
+  limit?: number;
+}
+
+interface PassageListParams {
+  status?: string;
+  isPremium?: boolean;
+  tId?: number;
+  page?: number;
+  limit?: number;
+}
 
 export const questionApi = {
   getAllQuestions: (
-    filters: QuestionFilters = {},
-    page = 1,
-    limit = 20
+    params: QuestionListParams = {}
   ): Promise<AxiosResponse<PaginatedApiResponse<Question>>> =>
-    apiClient.get("/questions", { params: { ...filters, page, limit } }),
+    apiClient.get("/questions", { params: { ...params, page: params.page ?? 1, limit: params.limit ?? 50 } }),
 
   getQuestionById: (qId: number): Promise<AxiosResponse<ApiResponse<Question>>> =>
     apiClient.get(`/questions/${qId}`),
@@ -22,17 +40,12 @@ export const questionApi = {
     apiClient.delete(`/questions/${qId}`),
 
   getAllPassages: (
-    filters: Pick<QuestionFilters, "courseId" | "levelId" | "topicId" | "status" | "search"> = {},
-    page = 1,
-    limit = 20
+    params: PassageListParams = {}
   ): Promise<AxiosResponse<PaginatedApiResponse<Passage>>> =>
-    apiClient.get("/questions/passages", { params: { ...filters, page, limit } }),
+    apiClient.get("/questions/passages", { params: { ...params, page: params.page ?? 1, limit: params.limit ?? 50 } }),
 
   getPassageById: (pId: number): Promise<AxiosResponse<ApiResponse<Passage>>> =>
     apiClient.get(`/questions/passages/${pId}`),
-
-  getPassageQuestions: (pId: number): Promise<AxiosResponse<ApiResponse<Question[]>>> =>
-    apiClient.get(`/questions/passages/${pId}/questions`),
 
   deletePassage: (pId: number): Promise<AxiosResponse<ApiResponse<null>>> =>
     apiClient.delete(`/questions/passages/${pId}`),

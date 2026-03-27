@@ -1,23 +1,59 @@
 "use client";
 
-import { X } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
+import { useState, type ReactNode } from "react";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import type { QuestionFilters, QuestionType, QuestionStatus, BloomsLevel, DifficultyLevel } from "@/types/question.types";
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  SheetBody,
+  SheetFooter,
+} from "@/components/ui/sheet";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { ChevronDown } from "lucide-react";
+import { cn } from "@/lib/utils";
+import type { QuestionBankFilters, DifficultyLevel, BloomsLevel, QuestionStatus, QuestionType, ContentTypeFilter } from "@/types/question.types";
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  const [open, setOpen] = useState(true);
+  return (
+    <div className="border-b border-gray-100 py-4">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        className="flex w-full items-center justify-between text-sm font-semibold text-gray-800"
+      >
+        {title}
+        <ChevronDown className={cn("size-4 text-gray-400 transition-transform", open && "rotate-180")} />
+      </button>
+      {open && <div className="mt-3 flex flex-col gap-2">{children}</div>}
+    </div>
+  );
+}
+
+function CheckOption({ checked, onCheckedChange, label, dotColor }: {
+  checked: boolean;
+  onCheckedChange: (v: boolean) => void;
+  label: string;
+  dotColor?: string;
+}) {
+  return (
+    <label className="flex cursor-pointer items-center gap-2.5 text-sm text-gray-700">
+      <Checkbox checked={checked} onCheckedChange={onCheckedChange} />
+      {dotColor && <span className={cn("size-2 rounded-full shrink-0", dotColor)} />}
+      {label}
+    </label>
+  );
+}
 
 interface QuestionAdvancedFilterSidebarProps {
   open: boolean;
-  filters: QuestionFilters;
-  onFiltersChange: (filters: QuestionFilters) => void;
+  filters: QuestionBankFilters;
+  onFiltersChange: (f: QuestionBankFilters) => void;
   onClose: () => void;
-  onReset: () => void;
 }
 
 export function QuestionAdvancedFilterSidebar({
@@ -25,120 +61,209 @@ export function QuestionAdvancedFilterSidebar({
   filters,
   onFiltersChange,
   onClose,
-  onReset,
 }: QuestionAdvancedFilterSidebarProps) {
-  if (!open) return null;
+  // Local state for the sheet (applied on "Apply Filters")
+  const [local, setLocal] = useState<QuestionBankFilters>(filters);
 
-  const set = <K extends keyof QuestionFilters>(key: K, value: QuestionFilters[K] | undefined) => {
-    onFiltersChange({ ...filters, [key]: value || undefined });
+  const toggle = <T extends string>(arr: T[], val: T): T[] =>
+    arr.includes(val) ? arr.filter((v) => v !== val) : [...arr, val];
+
+  const apply = () => {
+    onFiltersChange(local);
+    onClose();
+  };
+
+  const reset = () => {
+    const blank: QuestionBankFilters = {
+      ...filters,
+      contentTypes: [],
+      difficulty: [],
+      bloomsLevel: [],
+      status: [],
+      questionTypes: [],
+      marksMin: null,
+      marksMax: null,
+      isPremium: false,
+      hasPassage: false,
+      dateFrom: null,
+      dateTo: null,
+    };
+    setLocal(blank);
+    onFiltersChange(blank);
   };
 
   return (
-    <aside className="flex h-full w-72 shrink-0 flex-col border-l border-border bg-background">
-      <div className="flex items-center justify-between border-b border-border px-4 py-3">
-        <h3 className="text-sm font-semibold text-gray-900">Advanced Filters</h3>
-        <button
-          type="button"
-          onClick={onClose}
-          className="rounded-md p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors"
-        >
-          <X className="size-4" />
-        </button>
-      </div>
+    <Sheet open={open} onOpenChange={(v) => { if (!v) onClose(); }}>
+      <SheetContent className="w-[380px] max-w-[95vw]">
+        <SheetHeader>
+          <div className="flex items-center justify-between">
+            <SheetTitle>Advanced Filters</SheetTitle>
+            <Button variant="ghost" size="sm" onClick={reset} className="text-xs text-red-500 hover:text-red-600 hover:bg-red-50">
+              Reset all
+            </Button>
+          </div>
+        </SheetHeader>
 
-      <div className="flex flex-1 flex-col gap-5 overflow-y-auto p-4">
-        {/* Question Type */}
-        <div className="flex flex-col gap-1.5">
-          <Label className="text-xs font-medium text-gray-700">Question Type</Label>
-          <Select
-            value={filters.questionType ?? ""}
-            onValueChange={(v) => set("questionType", v as QuestionType)}
-          >
-            <SelectTrigger className="h-8 text-xs">
-              <SelectValue placeholder="Any type" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="mcq">Multiple Choice (MCQ)</SelectItem>
-              <SelectItem value="msq">Multiple Select (MSQ)</SelectItem>
-              <SelectItem value="true_false">True / False</SelectItem>
-              <SelectItem value="short_answer">Short Answer</SelectItem>
-              <SelectItem value="long_answer">Long Answer</SelectItem>
-              <SelectItem value="fill_blank">Fill in the Blank</SelectItem>
-              <SelectItem value="match">Match the Following</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
+        <SheetBody className="flex flex-col gap-0 py-0">
+          {/* Content Type */}
+          <Section title="Content Type">
+            {(["question", "passage", "passage_child"] as ContentTypeFilter[]).map((v) => (
+              <CheckOption
+                key={v}
+                checked={local.contentTypes.includes(v)}
+                onCheckedChange={() => setLocal((f) => ({ ...f, contentTypes: toggle(f.contentTypes, v) }))}
+                label={v === "question" ? "Standalone Questions" : v === "passage" ? "Passages" : "Passage Questions"}
+              />
+            ))}
+          </Section>
 
-        {/* Status */}
-        <div className="flex flex-col gap-1.5">
-          <Label className="text-xs font-medium text-gray-700">Status</Label>
-          <Select
-            value={filters.status ?? ""}
-            onValueChange={(v) => set("status", v as QuestionStatus)}
-          >
-            <SelectTrigger className="h-8 text-xs">
-              <SelectValue placeholder="Any status" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="draft">Draft</SelectItem>
-              <SelectItem value="review">In Review</SelectItem>
-              <SelectItem value="approved">Approved</SelectItem>
-              <SelectItem value="rejected">Rejected</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
+          {/* Difficulty */}
+          <Section title="Difficulty">
+            {([
+              { val: "EASY" as DifficultyLevel, dot: "bg-green-500", label: "Easy" },
+              { val: "MEDIUM" as DifficultyLevel, dot: "bg-amber-500", label: "Medium" },
+              { val: "HARD" as DifficultyLevel, dot: "bg-red-500", label: "Hard" },
+            ]).map(({ val, dot, label }) => (
+              <CheckOption
+                key={val}
+                checked={local.difficulty.includes(val)}
+                onCheckedChange={() => setLocal((f) => ({ ...f, difficulty: toggle(f.difficulty, val) }))}
+                label={label}
+                dotColor={dot}
+              />
+            ))}
+          </Section>
 
-        {/* Difficulty */}
-        <div className="flex flex-col gap-1.5">
-          <Label className="text-xs font-medium text-gray-700">Difficulty</Label>
-          <Select
-            value={filters.difficulty ?? ""}
-            onValueChange={(v) => set("difficulty", v as DifficultyLevel)}
-          >
-            <SelectTrigger className="h-8 text-xs">
-              <SelectValue placeholder="Any difficulty" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="easy">Easy</SelectItem>
-              <SelectItem value="medium">Medium</SelectItem>
-              <SelectItem value="hard">Hard</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
+          {/* Bloom's Level */}
+          <Section title="Bloom's Level">
+            <div className="grid grid-cols-2 gap-2">
+              {(["REMEMBER", "UNDERSTAND", "APPLY", "ANALYZE", "EVALUATE", "CREATE"] as BloomsLevel[]).map((v) => (
+                <CheckOption
+                  key={v}
+                  checked={local.bloomsLevel.includes(v)}
+                  onCheckedChange={() => setLocal((f) => ({ ...f, bloomsLevel: toggle(f.bloomsLevel, v) }))}
+                  label={v.charAt(0) + v.slice(1).toLowerCase()}
+                />
+              ))}
+            </div>
+          </Section>
 
-        {/* Bloom's Level */}
-        <div className="flex flex-col gap-1.5">
-          <Label className="text-xs font-medium text-gray-700">Bloom's Level</Label>
-          <Select
-            value={filters.bloomsLevel ?? ""}
-            onValueChange={(v) => set("bloomsLevel", v as BloomsLevel)}
-          >
-            <SelectTrigger className="h-8 text-xs">
-              <SelectValue placeholder="Any level" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="remember">Remember</SelectItem>
-              <SelectItem value="understand">Understand</SelectItem>
-              <SelectItem value="apply">Apply</SelectItem>
-              <SelectItem value="analyze">Analyze</SelectItem>
-              <SelectItem value="evaluate">Evaluate</SelectItem>
-              <SelectItem value="create">Create</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-      </div>
+          {/* Status */}
+          <Section title="Status">
+            <div className="grid grid-cols-2 gap-2">
+              {(["DRAFT", "REVIEW", "PUBLISHED", "ARCHIVED", "REJECTED"] as QuestionStatus[]).map((v) => (
+                <CheckOption
+                  key={v}
+                  checked={local.status.includes(v)}
+                  onCheckedChange={() => setLocal((f) => ({ ...f, status: toggle(f.status, v) }))}
+                  label={v.charAt(0) + v.slice(1).toLowerCase()}
+                />
+              ))}
+            </div>
+          </Section>
 
-      <div className="border-t border-border p-4">
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          className="w-full h-8 text-xs"
-          onClick={onReset}
-        >
-          Reset Filters
-        </Button>
-      </div>
-    </aside>
+          {/* Question Type */}
+          <Section title="Question Type">
+            <div className="grid grid-cols-2 gap-2">
+              {([
+                ["MCQ_SINGLE", "MCQ Single"],
+                ["MCQ_MULTIPLE", "MCQ Multiple"],
+                ["TRUE_FALSE", "True / False"],
+                ["FILL_BLANK", "Fill in Blank"],
+                ["SHORT_ANSWER", "Short Answer"],
+                ["INTEGER", "Integer"],
+                ["VIDEO", "Video"],
+                ["AUDIO", "Audio"],
+              ] as [QuestionType, string][]).map(([val, label]) => (
+                <CheckOption
+                  key={val}
+                  checked={local.questionTypes.includes(val)}
+                  onCheckedChange={() => setLocal((f) => ({ ...f, questionTypes: toggle(f.questionTypes, val) }))}
+                  label={label}
+                />
+              ))}
+            </div>
+          </Section>
+
+          {/* Marks Range */}
+          <Section title="Marks Range">
+            <div className="flex items-center gap-2">
+              <Input
+                type="number"
+                placeholder="Min"
+                value={local.marksMin ?? ""}
+                onChange={(e) => setLocal((f) => ({ ...f, marksMin: e.target.value ? Number(e.target.value) : null }))}
+                className="h-8 text-xs"
+              />
+              <span className="text-gray-400 shrink-0">—</span>
+              <Input
+                type="number"
+                placeholder="Max"
+                value={local.marksMax ?? ""}
+                onChange={(e) => setLocal((f) => ({ ...f, marksMax: e.target.value ? Number(e.target.value) : null }))}
+                className="h-8 text-xs"
+              />
+            </div>
+          </Section>
+
+          {/* Premium */}
+          <Section title="Premium">
+            <label className="flex cursor-pointer items-center gap-2.5 text-sm text-gray-700">
+              <Checkbox
+                checked={local.isPremium}
+                onCheckedChange={(v) => setLocal((f) => ({ ...f, isPremium: !!v }))}
+              />
+              Show premium content only
+            </label>
+          </Section>
+
+          {/* Has Passage */}
+          <Section title="Passage Link">
+            <label className="flex cursor-pointer items-center gap-2.5 text-sm text-gray-700">
+              <Checkbox
+                checked={local.hasPassage}
+                onCheckedChange={(v) => setLocal((f) => ({ ...f, hasPassage: !!v }))}
+              />
+              Show only passage-linked questions
+            </label>
+          </Section>
+
+          {/* Date Range */}
+          <Section title="Date Range">
+            <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-1">
+                <Label className="text-xs text-gray-500">Created From</Label>
+                <Input
+                  type="date"
+                  value={local.dateFrom ?? ""}
+                  onChange={(e) => setLocal((f) => ({ ...f, dateFrom: e.target.value || null }))}
+                  className="h-8 text-xs"
+                />
+              </div>
+              <div className="flex flex-col gap-1">
+                <Label className="text-xs text-gray-500">Created To</Label>
+                <Input
+                  type="date"
+                  value={local.dateTo ?? ""}
+                  onChange={(e) => setLocal((f) => ({ ...f, dateTo: e.target.value || null }))}
+                  className="h-8 text-xs"
+                />
+              </div>
+            </div>
+          </Section>
+        </SheetBody>
+
+        <SheetFooter>
+          <div className="flex w-full flex-col gap-2">
+            <Button className="w-full bg-green-600 hover:bg-green-700 text-white" onClick={apply}>
+              Apply Filters
+            </Button>
+            <Button variant="ghost" className="w-full text-gray-500" onClick={reset}>
+              Reset All
+            </Button>
+          </div>
+        </SheetFooter>
+      </SheetContent>
+    </Sheet>
   );
 }

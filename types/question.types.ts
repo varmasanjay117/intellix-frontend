@@ -1,25 +1,19 @@
 import { ApiResponse, PaginatedApiResponse } from "./course.types";
 
 export type QuestionType =
-  | "mcq"
-  | "msq"
-  | "true_false"
-  | "short_answer"
-  | "long_answer"
-  | "fill_blank"
-  | "match";
+  | 'MCQ_SINGLE'
+  | 'MCQ_MULTIPLE'
+  | 'TRUE_FALSE'
+  | 'FILL_BLANK'
+  | 'SHORT_ANSWER'
+  | 'INTEGER'
+  | 'VIDEO'
+  | 'AUDIO';
 
-export type QuestionStatus = "draft" | "review" | "approved" | "rejected";
-
-export type BloomsLevel =
-  | "remember"
-  | "understand"
-  | "apply"
-  | "analyze"
-  | "evaluate"
-  | "create";
-
-export type DifficultyLevel = "easy" | "medium" | "hard";
+export type QuestionStatus = 'DRAFT' | 'REVIEW' | 'PUBLISHED' | 'ARCHIVED' | 'REJECTED';
+export type BloomsLevel = 'REMEMBER' | 'UNDERSTAND' | 'APPLY' | 'ANALYZE' | 'EVALUATE' | 'CREATE';
+export type DifficultyLevel = 'EASY' | 'MEDIUM' | 'HARD';
+export type ContentTypeFilter = 'question' | 'passage' | 'passage_child';
 
 export interface QuestionOption {
   id: string;
@@ -29,61 +23,61 @@ export interface QuestionOption {
 
 export interface Question {
   qId: number;
-  questionId: string;
-  questionText: string;
-  questionType: QuestionType;
+  questionId: string;       // "Q000001"
+  pId: number | null;       // null = standalone
+  questionText: string;     // HTML
+  type: QuestionType;
+  difficulty: DifficultyLevel;
+  bloomsLevel: BloomsLevel | null;
+  marks: number;
+  negativeMarks: number;
   status: QuestionStatus;
-  bloomsLevel?: BloomsLevel;
-  difficulty?: DifficultyLevel;
-  marks?: number;
+  isPremium: boolean;
+  tags: string[] | null;
   options?: QuestionOption[];
   explanation?: string;
-  tags?: string[];
-  courseId?: string;
-  levelId?: string;
-  topicId?: string;
-  passageId?: string | null;
+  tId?: number | null;
   createdAt: string;
   updatedAt?: string;
 }
 
 export interface Passage {
   pId: number;
-  passageId: string;
-  passageText: string;
-  title?: string;
+  passageId: string;        // "P000001"
+  title: string | null;
+  content: string;          // HTML
+  totalMarks: number | null;
+  language: string;
   status: QuestionStatus;
-  courseId?: string;
-  levelId?: string;
-  topicId?: string;
-  questionCount?: number;
+  isPremium: boolean;
+  childCount?: number;      // from list endpoint
+  questions?: Question[];   // only in getPassageById
+  tId?: number | null;
   createdAt: string;
   updatedAt?: string;
 }
 
-export type BankItemType = "question" | "passage";
+export type BankItem =
+  | { itemType: 'QUESTION'; data: Question; sortDate: string }
+  | { itemType: 'PASSAGE'; data: Passage; childCount: number; sortDate: string };
 
-export interface BankItem {
-  type: BankItemType;
-  id: number;
-  createdAt: string;
-  question?: Question;
-  passage?: Passage;
+export interface QuestionBankFilters {
+  typeFilter: QuestionType | 'PASSAGE' | null;
+  cId: number | null;
+  lId: number | null;
+  tId: number | null;
+  contentTypes: ContentTypeFilter[];
+  difficulty: DifficultyLevel[];
+  bloomsLevel: BloomsLevel[];
+  status: QuestionStatus[];
+  questionTypes: QuestionType[];
+  marksMin: number | null;
+  marksMax: number | null;
+  isPremium: boolean;
+  hasPassage: boolean;
+  dateFrom: string | null;
+  dateTo: string | null;
+  view: 'grid' | 'list';
 }
 
-export interface QuestionFilters {
-  type?: BankItemType;
-  questionType?: QuestionType;
-  status?: QuestionStatus;
-  bloomsLevel?: BloomsLevel;
-  difficulty?: DifficultyLevel;
-  courseId?: string;
-  levelId?: string;
-  topicId?: string;
-  search?: string;
-}
-
-export type {
-  ApiResponse,
-  PaginatedApiResponse,
-};
+export type { ApiResponse, PaginatedApiResponse };
