@@ -11,12 +11,14 @@ import {
   Logout,
   ArrowLeft01Icon,
   ArrowRight01Icon,
+  LibraryIcon,
 } from "@hugeicons/core-free-icons";
 import { cn } from "@/lib/utils";
 
 const navItems = [
   { label: "Dashboard", href: "/dashboard", icon: DashboardSquare01Icon },
   { label: "Courses", href: "/courses", icon: BookOpen01Icon },
+  { label: "Questions", href: "/questions", icon: LibraryIcon },
   { label: "Settings", href: "/settings", icon: Settings01Icon },
 ];
 
