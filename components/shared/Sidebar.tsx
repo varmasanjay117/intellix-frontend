@@ -13,6 +13,7 @@ import {
   ArrowRight01Icon,
   LibraryIcon,
   UserGroupIcon,
+  File02Icon,
 } from "@hugeicons/core-free-icons";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/store/auth.store";
@@ -22,6 +23,7 @@ const navItems = [
   { label: "Dashboard", href: "/dashboard", icon: DashboardSquare01Icon },
   { label: "Courses", href: "/courses", icon: BookOpen01Icon },
   { label: "Questions", href: "/questions", icon: LibraryIcon },
+  { label: "Assessments", href: "/assessments", icon: File02Icon },
   { label: "Users", href: "/users", icon: UserGroupIcon },
   { label: "Settings", href: "/settings", icon: Settings01Icon },
 ];
