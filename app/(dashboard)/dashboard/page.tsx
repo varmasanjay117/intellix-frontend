@@ -18,55 +18,55 @@ const statsCards = [
     value: "567,899",
     trend: "+2.5%",
     up: true,
-    color: "#eef2ff",
-    iconColor: "#6366f1",
-    icon: <HugeiconsIcon icon={UserGroup02Icon} size={20} />,
+    iconBg: "bg-primary-100",
+    iconColor: "text-primary-700",
+    icon: <HugeiconsIcon icon={UserGroup02Icon} size={18} />,
   },
   {
     label: "Total revenue",
     value: "$3,465 M",
     trend: "+0.5%",
     up: true,
-    color: "#dcfce7",
-    iconColor: "#22c55e",
-    icon: <HugeiconsIcon icon={TrendingUp} size={20} />,
+    iconBg: "bg-success-100",
+    iconColor: "text-success-700",
+    icon: <HugeiconsIcon icon={TrendingUp} size={18} />,
   },
   {
     label: "Total orders",
     value: "1,136 M",
     trend: "-0.2%",
     up: false,
-    color: "#fff7ed",
-    iconColor: "#f97316",
-    icon: <HugeiconsIcon icon={ShoppingCart} size={20} />,
+    iconBg: "bg-warning-100",
+    iconColor: "text-warning-700",
+    icon: <HugeiconsIcon icon={ShoppingCart} size={18} />,
   },
   {
     label: "Total returns",
     value: "1,789",
     trend: "+0.12%",
     up: true,
-    color: "#ecfeff",
-    iconColor: "#06b6d4",
-    icon: <HugeiconsIcon icon={Package} size={20} />,
+    iconBg: "bg-secondary-100",
+    iconColor: "text-secondary-700",
+    icon: <HugeiconsIcon icon={Package} size={18} />,
   },
 ];
 
 const countriesData = [
-  { name: "Poland", pct: 19, color: "#6366f1" },
-  { name: "Austria", pct: 15, color: "#f97316" },
-  { name: "Spain", pct: 13, color: "#22c55e" },
-  { name: "Romania", pct: 12, color: "#06b6d4" },
-  { name: "France", pct: 11, color: "#f43f5e" },
-  { name: "Italy", pct: 11, color: "#a855f7" },
-  { name: "Germany", pct: 10, color: "#eab308" },
-  { name: "Ukraine", pct: 9, color: "#14b8a6" },
+  { name: "Poland", pct: 19, barClass: "bg-primary-500" },
+  { name: "Austria", pct: 15, barClass: "bg-warning-500" },
+  { name: "Spain", pct: 13, barClass: "bg-success-500" },
+  { name: "Romania", pct: 12, barClass: "bg-secondary-500" },
+  { name: "France", pct: 11, barClass: "bg-danger-500" },
+  { name: "Italy", pct: 11, barClass: "bg-primary-400" },
+  { name: "Germany", pct: 10, barClass: "bg-warning-400" },
+  { name: "Ukraine", pct: 9, barClass: "bg-success-400" },
 ];
 
 function EuropeMapDecoration() {
   return (
     <svg
       viewBox="0 0 200 160"
-      className="absolute bottom-0 right-0 h-32 w-44 opacity-[0.06]"
+      className="absolute bottom-0 right-0 h-32 w-44 opacity-[0.04]"
       fill="currentColor"
       xmlns="http://www.w3.org/2000/svg"
     >
@@ -83,35 +83,32 @@ export default function DashboardPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Dashboard"
-        description="Welcome back! Here's what's happening."
+        description="Welcome back. Here's what's happening."
       />
 
       {/* Stats */}
-      <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         {statsCards.map((card) => (
           <Card key={card.label} className="relative overflow-hidden">
             <CardContent className="p-5">
-              <div
-                className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl"
-                style={{ backgroundColor: card.color, color: card.iconColor }}
-              >
+              <div className={`mb-3 flex h-9 w-9 items-center justify-center ${card.iconBg} ${card.iconColor}`}>
                 {card.icon}
               </div>
-              <p className="mb-1 text-xs text-gray-500">{card.label}</p>
-              <p className="text-xl font-bold text-gray-900">{card.value}</p>
-              <Badge variant={card.up ? "success" : "danger"} className="mt-2">
-                {card.up ? "▲" : "▼"} {card.trend}
+              <p className="mb-1 text-xs text-muted-foreground">{card.label}</p>
+              <p className="text-xl font-semibold text-foreground tabular-nums">{card.value}</p>
+              <Badge variant={card.up ? "success" : "danger"} className="mt-2 text-[11px]">
+                {card.up ? "+" : ""}{card.trend}
               </Badge>
             </CardContent>
           </Card>
         ))}
 
-        <Card className="flex cursor-pointer flex-col items-center justify-center border-dashed border-gray-200 bg-transparent shadow-none hover:bg-gray-50 transition-colors">
+        <Card className="flex cursor-pointer flex-col items-center justify-center border-dashed border-border bg-transparent shadow-none hover:bg-accent/50 transition-colors">
           <CardContent className="flex flex-col items-center gap-2 p-5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gray-100 text-gray-400">
-              <HugeiconsIcon icon={Add} size={18} />
+            <div className="flex h-9 w-9 items-center justify-center bg-muted text-muted-foreground">
+              <HugeiconsIcon icon={Add} size={17} />
             </div>
-            <p className="text-sm font-medium text-gray-400">Add data</p>
+            <p className="text-xs font-medium text-muted-foreground">Add data</p>
           </CardContent>
         </Card>
       </div>
@@ -119,14 +116,14 @@ export default function DashboardPage() {
       {/* Bar chart */}
       <Card>
         <CardHeader className="flex flex-row items-center justify-between pb-2">
-          <CardTitle className="text-base">Product sales</CardTitle>
+          <CardTitle className="text-sm font-semibold">Product sales</CardTitle>
           <div className="flex items-center gap-4">
-            <span className="flex items-center gap-1.5 text-xs text-gray-500">
-              <span className="inline-block h-2 w-2 rounded-full bg-[#6366f1]" />
+            <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <span className="inline-block h-2 w-2 bg-primary-600" />
               Gross margin
             </span>
-            <span className="flex items-center gap-1.5 text-xs text-gray-500">
-              <span className="inline-block h-2 w-2 rounded-full bg-[#f97316]" />
+            <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
+              <span className="inline-block h-2 w-2 bg-warning-500" />
               Revenue
             </span>
           </div>
@@ -137,10 +134,10 @@ export default function DashboardPage() {
       </Card>
 
       {/* Bottom row */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Card>
-          <CardHeader>
-            <CardTitle className="text-base">
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm font-semibold">
               Sales by product category
             </CardTitle>
           </CardHeader>
@@ -150,29 +147,23 @@ export default function DashboardPage() {
         </Card>
 
         <Card className="relative overflow-hidden">
-          <CardHeader>
-            <CardTitle className="text-base">Sales by countries</CardTitle>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-sm font-semibold">Sales by countries</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="flex flex-col gap-3">
+            <div className="flex flex-col gap-2.5">
               {countriesData.map((c) => (
                 <div key={c.name} className="flex items-center gap-3">
-                  <span
-                    className="inline-block h-2.5 w-2.5 shrink-0 rounded-full"
-                    style={{ backgroundColor: c.color }}
-                  />
-                  <span className="flex-1 text-sm text-gray-600">{c.name}</span>
+                  <span className={`inline-block h-2 w-2 shrink-0 ${c.barClass}`} />
+                  <span className="flex-1 text-sm text-muted-foreground">{c.name}</span>
                   <div className="flex items-center gap-2">
-                    <div className="h-1.5 w-20 overflow-hidden rounded-full bg-gray-100">
+                    <div className="h-1 w-20 overflow-hidden bg-muted">
                       <div
-                        className="h-full rounded-full"
-                        style={{
-                          width: `${(c.pct / 19) * 100}%`,
-                          backgroundColor: c.color,
-                        }}
+                        className={`h-full ${c.barClass}`}
+                        style={{ width: `${(c.pct / 19) * 100}%` }}
                       />
                     </div>
-                    <span className="w-8 text-right text-xs font-semibold text-gray-700">
+                    <span className="w-7 text-right text-xs font-semibold text-foreground tabular-nums">
                       {c.pct}%
                     </span>
                   </div>

@@ -38,7 +38,6 @@ function generateBreadcrumbs(pathname: string): BreadcrumbItem[] {
 function getPageTitle(pathname: string): string {
   if (pathname === "/dashboard") return "Dashboard";
   const segments = pathname.split("/").filter(Boolean);
-  // last non-numeric segment
   for (let i = segments.length - 1; i >= 0; i--) {
     if (!/^\d+$/.test(segments[i])) {
       return SEGMENT_LABELS[segments[i]] ?? segments[i];
@@ -53,10 +52,10 @@ export function DashboardHeader() {
   const title = getPageTitle(pathname);
 
   return (
-    <header className="sticky top-0 z-10 flex h-14 items-center justify-between border-b border-gray-100 bg-white px-6 lg:px-8">
+    <header className="sticky top-0 z-10 flex h-14 items-center justify-between border-b border-border bg-card px-6 lg:px-8">
       {/* Left: title + breadcrumb */}
       <div className="flex flex-col justify-center gap-0.5">
-        <h1 className="text-sm font-semibold text-gray-900 leading-none">{title}</h1>
+        <h1 className="text-sm font-semibold text-foreground leading-none tracking-tight">{title}</h1>
         {breadcrumbs.length > 1 && (
           <div className="text-xs">
             <Breadcrumb items={breadcrumbs} />
@@ -66,12 +65,12 @@ export function DashboardHeader() {
 
       {/* Right: actions */}
       <div className="flex items-center gap-1">
-        <button className="relative flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-700 transition-colors">
-          <HugeiconsIcon icon={Notification03Icon} size={18} />
-          <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-green-500" />
+        <button className="relative flex h-8 w-8 cursor-pointer items-center justify-center text-muted-foreground hover:bg-accent hover:text-foreground transition-colors">
+          <HugeiconsIcon icon={Notification03Icon} size={17} />
+          <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 bg-primary" />
         </button>
-        <button className="flex h-8 w-8 items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-gray-700 transition-colors">
-          <HugeiconsIcon icon={UserCircleIcon} size={18} />
+        <button className="flex h-8 w-8 cursor-pointer items-center justify-center text-muted-foreground hover:bg-accent hover:text-foreground transition-colors">
+          <HugeiconsIcon icon={UserCircleIcon} size={17} />
         </button>
       </div>
     </header>

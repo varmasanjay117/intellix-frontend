@@ -919,18 +919,18 @@ export function AssessmentEditorPage() {
         onAddPassage={addBankPassage}
       />
 
-      <div className="rounded-2xl border border-border bg-card p-6 shadow-sm">
-        <div className="flex flex-col gap-6">
+      <div className="rounded-xl border border-border/60 bg-card/90 p-6 shadow-xs">
+        <div className="flex flex-col gap-5">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-            <div className="space-y-2">
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-muted-foreground">
+            <div className="space-y-1.5">
+              <p className="text-[11px] font-medium uppercase tracking-[0.16em] text-muted-foreground">
                 Step {stepMeta[step].index} of {stepOrder.length}
               </p>
               <div>
-                <h1 className="text-2xl font-semibold tracking-tight">
+                <h1 className="text-xl font-semibold tracking-tight lg:text-2xl">
                   {stepMeta[step].title}
                 </h1>
-                <p className="mt-2 text-sm text-muted-foreground">
+                <p className="mt-1.5 max-w-2xl text-sm leading-6 text-muted-foreground">
                   {stepMeta[step].description}
                 </p>
               </div>
@@ -944,7 +944,7 @@ export function AssessmentEditorPage() {
             </Tabs>
           </div>
 
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
               <span>
                 {mode === "update" ? "Update existing assessment" : "Create a new assessment"}
@@ -962,18 +962,20 @@ export function AssessmentEditorPage() {
       </div>
 
       {step === "setup" ? (
-        <div className="grid gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(320px,0.9fr)]">
-          <div className="space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Core Details</CardTitle>
+        <div className="grid gap-8 xl:grid-cols-[minmax(0,1.5fr)_minmax(320px,0.9fr)]">
+          <div className="space-y-8">
+            <Card className="border-border/60 shadow-xs">
+              <CardHeader className="gap-1.5 pb-4">
+                <CardTitle className="text-base font-semibold">Core Details</CardTitle>
                 <CardDescription>
                   Define the primary identity and timing for this curated assessment.
                 </CardDescription>
               </CardHeader>
-              <CardContent className="grid gap-4 md:grid-cols-2">
+              <CardContent className="grid gap-5 md:grid-cols-2">
                 <div className="md:col-span-2">
-                  <Label htmlFor="assessment-title">Assessment Title</Label>
+                  <Label htmlFor="assessment-title" className="text-xs font-medium text-muted-foreground">
+                    Assessment Title
+                  </Label>
                   <Input
                     id="assessment-title"
                     className="mt-2"
@@ -989,7 +991,9 @@ export function AssessmentEditorPage() {
                   ) : null}
                 </div>
                 <div>
-                  <Label htmlFor="assessment-duration">Duration (minutes)</Label>
+                  <Label htmlFor="assessment-duration" className="text-xs font-medium text-muted-foreground">
+                    Duration (minutes)
+                  </Label>
                   <div className="relative mt-2">
                     <Input
                       id="assessment-duration"
@@ -1010,7 +1014,9 @@ export function AssessmentEditorPage() {
                   ) : null}
                 </div>
                 <div>
-                  <Label htmlFor="assessment-language">Language</Label>
+                  <Label htmlFor="assessment-language" className="text-xs font-medium text-muted-foreground">
+                    Language
+                  </Label>
                   <Select
                     value={setup.language}
                     onValueChange={(value) => {
@@ -1036,16 +1042,18 @@ export function AssessmentEditorPage() {
               </CardContent>
             </Card>
 
-            <Card>
-              <CardHeader>
-                <CardTitle>Instructions</CardTitle>
+            <Card className="border-border/60 shadow-xs">
+              <CardHeader className="gap-1.5 pb-4">
+                <CardTitle className="text-base font-semibold">Instructions</CardTitle>
                 <CardDescription>
                   Provide clear candidate guidance before they begin.
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <div>
-                  <Label>Assessment Instructions</Label>
+                  <Label className="text-xs font-medium text-muted-foreground">
+                    Assessment Instructions
+                  </Label>
                   <RichTextEditor
                     value={setup.instructions}
                     onChange={(value) => {
@@ -1063,16 +1071,18 @@ export function AssessmentEditorPage() {
               </CardContent>
             </Card>
 
-            <Card>
-              <CardHeader>
-                <CardTitle>Assessment Metrics</CardTitle>
+            <Card className="border-border/60 shadow-xs">
+              <CardHeader className="gap-1.5 pb-4">
+                <CardTitle className="text-base font-semibold">Assessment Metrics</CardTitle>
                 <CardDescription>
                   Capture the scoring and attempt structure before moving into question composition.
                 </CardDescription>
               </CardHeader>
-              <CardContent className="grid gap-4 md:grid-cols-2">
+              <CardContent className="grid gap-5 md:grid-cols-2">
                 <div>
-                  <Label htmlFor="assessment-total-marks">Total Marks</Label>
+                  <Label htmlFor="assessment-total-marks" className="text-xs font-medium text-muted-foreground">
+                    Total Marks
+                  </Label>
                   <Input
                     id="assessment-total-marks"
                     className="mt-2"
@@ -1091,7 +1101,9 @@ export function AssessmentEditorPage() {
                   ) : null}
                 </div>
                 <div>
-                  <Label htmlFor="assessment-passing-marks">Passing Marks</Label>
+                  <Label htmlFor="assessment-passing-marks" className="text-xs font-medium text-muted-foreground">
+                    Passing Marks
+                  </Label>
                   <Input
                     id="assessment-passing-marks"
                     className="mt-2"
@@ -1110,7 +1122,9 @@ export function AssessmentEditorPage() {
                   ) : null}
                 </div>
                 <div>
-                  <Label htmlFor="assessment-total-questions">Total Questions</Label>
+                  <Label htmlFor="assessment-total-questions" className="text-xs font-medium text-muted-foreground">
+                    Total Questions
+                  </Label>
                   <Input
                     id="assessment-total-questions"
                     className="mt-2"
@@ -1129,7 +1143,9 @@ export function AssessmentEditorPage() {
                   ) : null}
                 </div>
                 <div>
-                  <Label htmlFor="assessment-max-attempts">Max Attempts</Label>
+                  <Label htmlFor="assessment-max-attempts" className="text-xs font-medium text-muted-foreground">
+                    Max Attempts
+                  </Label>
                   <Input
                     id="assessment-max-attempts"
                     className="mt-2"
@@ -1148,9 +1164,9 @@ export function AssessmentEditorPage() {
             </Card>
 
             <div className="grid gap-6 lg:grid-cols-2">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Thumbnail</CardTitle>
+              <Card className="border-border/60 shadow-xs">
+                <CardHeader className="gap-1.5 pb-4">
+                  <CardTitle className="text-base font-semibold">Thumbnail</CardTitle>
                   <CardDescription>
                     Add a visual cover for the assessment card and detail page.
                   </CardDescription>
@@ -1172,16 +1188,18 @@ export function AssessmentEditorPage() {
                 </CardContent>
               </Card>
 
-              <Card>
-                <CardHeader>
-                  <CardTitle>Intro Video and Tags</CardTitle>
+              <Card className="border-border/60 shadow-xs">
+                <CardHeader className="gap-1.5 pb-4">
+                  <CardTitle className="text-base font-semibold">Intro Video and Tags</CardTitle>
                   <CardDescription>
                     Add optional media and lightweight metadata for discovery.
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-5">
                   <div>
-                    <Label htmlFor="assessment-video-url">Intro Video Link (Optional)</Label>
+                    <Label htmlFor="assessment-video-url" className="text-xs font-medium text-muted-foreground">
+                      Intro Video Link (Optional)
+                    </Label>
                     <div className="relative mt-2">
                       <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">
                         <Link2 className="size-4" />
@@ -1216,7 +1234,9 @@ export function AssessmentEditorPage() {
                   </div>
 
                   <div>
-                    <Label htmlFor="assessment-tags">Tags</Label>
+                    <Label htmlFor="assessment-tags" className="text-xs font-medium text-muted-foreground">
+                      Tags
+                    </Label>
                     <Input
                       id="assessment-tags"
                       className="mt-2"
@@ -1229,7 +1249,7 @@ export function AssessmentEditorPage() {
                         <Badge
                           key={tag}
                           variant="secondary"
-                          className="gap-2 px-2.5 py-1"
+                          className="gap-2 rounded-md px-2.5 py-1 font-medium"
                         >
                           <span>{tag}</span>
                           {tagList.length ? (
@@ -1250,16 +1270,16 @@ export function AssessmentEditorPage() {
             </div>
 
             <div className="space-y-6">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Additional Configuration</CardTitle>
+              <Card className="border-border/60 shadow-xs">
+                <CardHeader className="gap-1.5 pb-4">
+                  <CardTitle className="text-base font-semibold">Additional Configuration</CardTitle>
                   <CardDescription>
                     Choose delivery mode, review state, and access level.
                   </CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-4">
+                <CardContent className="space-y-5">
                   <div>
-                    <Label>Test Type</Label>
+                    <Label className="text-xs font-medium text-muted-foreground">Test Type</Label>
                     <Select value={setup.type} onValueChange={(value) => setSetup((s) => ({ ...s, type: value as TestType }))}>
                       <SelectTrigger className="mt-2"><SelectValue /></SelectTrigger>
                       <SelectContent>
@@ -1272,7 +1292,7 @@ export function AssessmentEditorPage() {
                     </Select>
                   </div>
                   <div>
-                    <Label>Status</Label>
+                    <Label className="text-xs font-medium text-muted-foreground">Status</Label>
                     <Select value={setup.status} onValueChange={(value) => setSetup((s) => ({ ...s, status: value as TestStatus }))}>
                       <SelectTrigger className="mt-2"><SelectValue /></SelectTrigger>
                       <SelectContent>
@@ -1285,7 +1305,7 @@ export function AssessmentEditorPage() {
                     </Select>
                   </div>
                   <div>
-                    <Label>Visibility</Label>
+                    <Label className="text-xs font-medium text-muted-foreground">Visibility</Label>
                     <Select value={setup.visibility} onValueChange={(value) => setSetup((s) => ({ ...s, visibility: value as TestVisibility }))}>
                       <SelectTrigger className="mt-2"><SelectValue /></SelectTrigger>
                       <SelectContent>
@@ -1300,7 +1320,9 @@ export function AssessmentEditorPage() {
                   {setup.type === "LIVE" ? (
                     <div className="grid gap-4">
                       <div>
-                        <Label htmlFor="assessment-start-time">Start Time</Label>
+                        <Label htmlFor="assessment-start-time" className="text-xs font-medium text-muted-foreground">
+                          Start Time
+                        </Label>
                         <Input
                           id="assessment-start-time"
                           className="mt-2"
@@ -1310,7 +1332,9 @@ export function AssessmentEditorPage() {
                         />
                       </div>
                       <div>
-                        <Label htmlFor="assessment-end-time">End Time</Label>
+                        <Label htmlFor="assessment-end-time" className="text-xs font-medium text-muted-foreground">
+                          End Time
+                        </Label>
                         <Input
                           id="assessment-end-time"
                           className="mt-2"
@@ -1324,16 +1348,16 @@ export function AssessmentEditorPage() {
                 </CardContent>
               </Card>
 
-              <Card>
-                <CardHeader>
-                  <CardTitle>Mappings and Defaults</CardTitle>
+              <Card className="border-border/60 shadow-xs">
+                <CardHeader className="gap-1.5 pb-4">
+                  <CardTitle className="text-base font-semibold">Mappings and Defaults</CardTitle>
                   <CardDescription>
                     Connect the assessment to course, level, topic, and learner-facing behavior.
                   </CardDescription>
                 </CardHeader>
-                <CardContent className="space-y-4">
+                <CardContent className="space-y-5">
                   <div>
-                    <Label>Course</Label>
+                    <Label className="text-xs font-medium text-muted-foreground">Course</Label>
                     <Select value={cId?.toString() ?? "NONE"} onValueChange={(value) => {
                       setCId(value === "NONE" ? null : Number(value))
                       setLId(null)
@@ -1349,7 +1373,7 @@ export function AssessmentEditorPage() {
                     </Select>
                   </div>
                   <div>
-                    <Label>Level</Label>
+                    <Label className="text-xs font-medium text-muted-foreground">Level</Label>
                     <Select value={lId?.toString() ?? "NONE"} onValueChange={(value) => {
                       setLId(value === "NONE" ? null : Number(value))
                       setTId(null)
@@ -1364,7 +1388,7 @@ export function AssessmentEditorPage() {
                     </Select>
                   </div>
                   <div>
-                    <Label>Topic</Label>
+                    <Label className="text-xs font-medium text-muted-foreground">Topic</Label>
                     <Select value={tId?.toString() ?? "NONE"} onValueChange={(value) => setTId(value === "NONE" ? null : Number(value))} disabled={!lId}>
                       <SelectTrigger className="mt-2"><SelectValue /></SelectTrigger>
                       <SelectContent><SelectGroup>
@@ -1384,10 +1408,10 @@ export function AssessmentEditorPage() {
                       ["Show Solution", setup.showSolution, (checked: boolean) => setSetup((s) => ({ ...s, showSolution: checked }))],
                       ["Allow Review", setup.allowReview, (checked: boolean) => setSetup((s) => ({ ...s, allowReview: checked }))],
                     ].map(([label, checked, onChange]) => (
-                      <div key={label as string} className="flex items-center justify-between rounded-lg border border-border bg-muted/30 px-3 py-2">
+                      <div key={label as string} className="flex items-center justify-between rounded-xl bg-muted/35 px-3.5 py-3">
                         <div>
                           <p className="text-sm font-medium">{label as string}</p>
-                          <p className="text-xs text-muted-foreground">
+                          <p className="mt-0.5 text-xs leading-5 text-muted-foreground">
                             {label === "Show Result" || label === "Show Solution" || label === "Allow Review"
                               ? "Learner-facing behavior after submission."
                               : "Applied when the assessment is delivered."}
@@ -1400,22 +1424,22 @@ export function AssessmentEditorPage() {
                 </CardContent>
               </Card>
 
-              <Card>
-                <CardHeader>
-                  <CardTitle>Ready for Step 2</CardTitle>
+              <Card className="border-border/60 shadow-xs">
+                <CardHeader className="gap-1.5 pb-4">
+                  <CardTitle className="text-base font-semibold">Ready for Step 2</CardTitle>
                   <CardDescription>
                     Move to the builder once setup details are in place.
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="grid gap-3 sm:grid-cols-2">
-                    <div className="rounded-lg border border-border bg-muted/30 p-3">
-                      <p className="text-xs uppercase tracking-wide text-muted-foreground">Planned Questions</p>
-                      <p className="mt-1 text-base font-semibold">{setup.totalQuestions ?? 0}</p>
+                    <div className="rounded-xl bg-muted/35 p-3.5">
+                      <p className="text-xs font-medium text-muted-foreground">Planned Questions</p>
+                      <p className="mt-1 text-sm font-semibold">{setup.totalQuestions ?? 0}</p>
                     </div>
-                    <div className="rounded-lg border border-border bg-muted/30 p-3">
-                      <p className="text-xs uppercase tracking-wide text-muted-foreground">Planned Marks</p>
-                      <p className="mt-1 text-base font-semibold">{setup.totalMarks ?? 0}</p>
+                    <div className="rounded-xl bg-muted/35 p-3.5">
+                      <p className="text-xs font-medium text-muted-foreground">Planned Marks</p>
+                      <p className="mt-1 text-sm font-semibold">{setup.totalMarks ?? 0}</p>
                     </div>
                   </div>
                 </CardContent>
@@ -1423,12 +1447,12 @@ export function AssessmentEditorPage() {
             </div>
           </div>
 
-          <div className="rounded-2xl border border-border bg-card p-4 shadow-sm">
+          <div className="rounded-xl border border-border/60 bg-card/90 p-4 shadow-xs">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <Button
                 type="button"
                 variant="ghost"
-                className="justify-start text-destructive hover:text-destructive"
+                className="justify-start"
                 onClick={() => router.push("/assessments")}
               >
                 Cancel Assessment

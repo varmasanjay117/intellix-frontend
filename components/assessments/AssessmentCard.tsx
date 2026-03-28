@@ -1,25 +1,16 @@
 "use client";
 
-import { CheckCircle2 } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardFooter,
-} from "@/components/ui/card";
-import { cn } from "@/lib/utils";
+import { CheckCircle2, Pencil, Trash2 } from "lucide-react";
+
 import type { Assessment } from "@/types/assessment.types";
 
-const COMPLEXITY_VARIANT = {
-  low: "success",
-  medium: "warning",
-  high: "danger",
+const COMPLEXITY_STYLES = {
+  low: "text-emerald-700",
+  medium: "text-amber-700",
+  high: "text-rose-700",
 } as const;
 
-const COMPLEXITY_LABEL = {
+const COMPLEXITY_LABELS = {
   low: "Low",
   medium: "Medium",
   high: "High",
@@ -29,93 +20,128 @@ interface AssessmentCardProps {
   assessment: Assessment;
   selected: boolean;
   onToggle: (id: string) => void;
+  onEdit?: (id: string) => void;
+  onDelete?: (id: string) => void;
 }
 
 export function AssessmentCard({
   assessment,
   selected,
   onToggle,
+  onEdit,
+  onDelete,
 }: AssessmentCardProps) {
   return (
-    <button
-      type="button"
+    <div
+      role="button"
+      tabIndex={0}
+      aria-pressed={selected}
       onClick={() => onToggle(assessment.id)}
-      className="w-full text-left"
+      onKeyDown={(event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          onToggle(assessment.id);
+        }
+      }}
+      className={[
+        "group flex h-full min-h-[320px] cursor-pointer flex-col rounded-2xl border bg-white p-6 text-left shadow-sm transition-all duration-200",
+        "hover:-translate-y-0.5 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/30",
+        selected
+          ? "border-emerald-500 shadow-md ring-1 ring-emerald-500/20"
+          : "border-slate-200 hover:border-slate-300",
+      ].join(" ")}
     >
-      <Card
-        className={cn(
-          "flex h-full flex-col transition-transform duration-200 hover:-translate-y-0.5 hover:shadow-md",
-          selected && "ring-2 ring-primary/25 border-primary/50 shadow-md",
-        )}
-      >
-        <CardHeader className="gap-3">
-          {/* Tags row + selection indicator */}
-          <div className="flex items-start justify-between gap-3">
-            {/* Tags */}
-            <div className="flex flex-wrap gap-1.5">
-              {assessment.tags.map((tag) => (
-                <span
-                  key={tag}
-                  className="rounded-full bg-secondary/70 px-2.5 py-0.5 text-[11px] font-medium text-secondary-foreground"
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
-
-            {/* Selection indicator */}
-            {selected ? (
-              <CheckCircle2
-                className="mt-0.5 size-5 shrink-0 text-primary"
-                strokeWidth={2.5}
-              />
-            ) : (
-              <span className="mt-0.5 flex size-5 shrink-0 rounded-full border-2 border-border transition-colors group-hover:border-primary/40" />
-            )}
-          </div>
-
-          {/* Title */}
-          <CardTitle className="text-base leading-snug">
-            {assessment.title}
-          </CardTitle>
-
-          {/* Description */}
-          <CardDescription className="line-clamp-2 leading-relaxed">
-            {assessment.description}
-          </CardDescription>
-        </CardHeader>
-
-        {/* Stats */}
-        <CardContent className="mt-auto grid grid-cols-3 gap-2">
-          <div className="rounded-lg border border-border bg-muted/40 p-3">
-            <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
-              Questions
-            </p>
-            <p className="mt-1 text-sm font-semibold text-card-foreground">
-              {assessment.questionCount}
-            </p>
-          </div>
-          <div className="rounded-lg border border-border bg-muted/40 p-3">
-            <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
-              Duration
-            </p>
-            <p className="mt-1 text-sm font-semibold text-card-foreground">
-              {assessment.durationMinutes} min
-            </p>
-          </div>
-          <div className="rounded-lg border border-border bg-muted/40 p-3">
-            <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
-              Complexity
-            </p>
-            <Badge
-              variant={COMPLEXITY_VARIANT[assessment.complexity]}
-              className="mt-1.5 text-[10px] py-0.5 px-2"
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex flex-wrap gap-2">
+          {assessment.tags.slice(0, 2).map((tag) => (
+            <span
+              key={tag}
+              className="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium capitalize text-slate-600"
             >
-              {COMPLEXITY_LABEL[assessment.complexity]}
-            </Badge>
+              {tag}
+            </span>
+          ))}
+        </div>
+
+        <div className="flex items-center gap-2">
+          {onEdit ? (
+            <button
+              type="button"
+              aria-label={`Edit ${assessment.title}`}
+              onClick={(event) => {
+                event.stopPropagation();
+                onEdit(assessment.id);
+              }}
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700"
+            >
+              <Pencil className="h-4 w-4" />
+            </button>
+          ) : null}
+
+          {onDelete ? (
+            <button
+              type="button"
+              aria-label={`Delete ${assessment.title}`}
+              onClick={(event) => {
+                event.stopPropagation();
+                onDelete(assessment.id);
+              }}
+              className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-rose-50 hover:text-rose-600"
+            >
+              <Trash2 className="h-4 w-4" />
+            </button>
+          ) : null}
+
+          {selected ? (
+            <CheckCircle2 className="h-5 w-5 text-emerald-500" strokeWidth={2.5} />
+          ) : (
+            <span className="flex h-5 w-5 rounded-full border-2 border-slate-300 bg-white transition-colors group-hover:border-emerald-400" />
+          )}
+        </div>
+      </div>
+
+      <div className="mt-5">
+        <h3 className="text-[18px] font-semibold leading-snug text-slate-900">
+          {assessment.title}
+        </h3>
+        <p className="mt-2 line-clamp-3 text-sm leading-6 text-slate-500">
+          {assessment.description}
+        </p>
+      </div>
+
+      <div className="mt-auto grid grid-cols-3 gap-3 border-t border-slate-100 pt-5">
+        <div className="min-w-0">
+          <p className="text-[11px] font-medium text-slate-500">Questions</p>
+          <p className="mt-1 text-sm font-semibold text-slate-900">
+            {assessment.questionCount}
+          </p>
+        </div>
+        <div className="min-w-0">
+          <p className="text-[11px] font-medium text-slate-500">Duration</p>
+          <p className="mt-1 text-sm font-semibold text-slate-900">
+            {assessment.durationMinutes} min
+          </p>
+        </div>
+        <div className="min-w-0">
+          <p className="text-[11px] font-medium text-slate-500">Complexity level</p>
+          <div className="mt-1 flex items-center gap-2">
+            <span
+              className={[
+                "h-2 w-2 rounded-full bg-current",
+                COMPLEXITY_STYLES[assessment.complexity],
+              ].join(" ")}
+            />
+            <span
+              className={[
+                "text-sm font-semibold",
+                COMPLEXITY_STYLES[assessment.complexity],
+              ].join(" ")}
+            >
+              {COMPLEXITY_LABELS[assessment.complexity]}
+            </span>
           </div>
-        </CardContent>
-      </Card>
-    </button>
+        </div>
+      </div>
+    </div>
   );
 }

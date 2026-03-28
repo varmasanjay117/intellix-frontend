@@ -436,66 +436,53 @@ export function QuestionBankPage() {
   ) as string[];
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className="rounded-3xl border border-slate-200 bg-gradient-to-br from-white via-white to-slate-50 p-6 shadow-sm">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="space-y-3">
-            <div>
-              <h1 className="text-3xl font-semibold tracking-tight text-slate-900">
-                Question Library
-              </h1>
-              <p className="mt-1 text-sm text-slate-500">
-                Browse questions and passages with URL-linked filters and
-                paginated results.
-              </p>
-            </div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-sm text-slate-600">
-              <span className="font-medium text-slate-900">
-                {pagination?.total ?? 0}
-              </span>
-              <span>
-                {filters.mode === "QUESTIONS" ? "questions" : "passages"}
-              </span>
-            </div>
-          </div>
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-base font-semibold tracking-tight text-foreground">
+            Question Library
+          </h1>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            {pagination?.total ?? 0}{" "}
+            {filters.mode === "QUESTIONS" ? "questions" : "passages"} — browse with URL-linked filters.
+          </p>
+        </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center rounded-xl border border-slate-200 bg-slate-50 p-1">
-              <button
-                type="button"
-                onClick={() => handleFilterChange({ view: "grid" })}
-                className={cn(
-                  "flex h-9 w-9 items-center justify-center rounded-lg transition-colors",
-                  filters.view === "grid"
-                    ? "bg-white text-slate-900 shadow-sm"
-                    : "text-slate-400",
-                )}
-              >
-                <LayoutGrid className="size-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => handleFilterChange({ view: "list" })}
-                className={cn(
-                  "flex h-9 w-9 items-center justify-center rounded-lg transition-colors",
-                  filters.view === "list"
-                    ? "bg-white text-slate-900 shadow-sm"
-                    : "text-slate-400",
-                )}
-              >
-                <List className="size-4" />
-              </button>
-            </div>
-
-            <Button
-              size="lg"
-              onClick={() => router.push("/questions/add-update-question")}
-              className="gap-1.5 rounded-xl bg-green-600 text-white hover:bg-green-700"
+        <div className="flex items-center gap-2">
+          <div className="flex items-center border border-border bg-muted/40 p-1">
+            <button
+              type="button"
+              onClick={() => handleFilterChange({ view: "grid" })}
+              className={cn(
+                "flex h-7 w-7 cursor-pointer items-center justify-center transition-colors",
+                filters.view === "grid"
+                  ? "bg-card text-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
             >
-              <Plus className="size-4" />
-              New Question
-            </Button>
+              <LayoutGrid className="size-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => handleFilterChange({ view: "list" })}
+              className={cn(
+                "flex h-7 w-7 cursor-pointer items-center justify-center transition-colors",
+                filters.view === "list"
+                  ? "bg-card text-foreground shadow-sm"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              <List className="size-3.5" />
+            </button>
           </div>
+
+          <Button
+            size="sm"
+            onClick={() => router.push("/questions/add-update-question")}
+          >
+            <Plus className="size-3.5" />
+            New Question
+          </Button>
         </div>
       </div>
 
@@ -508,16 +495,16 @@ export function QuestionBankPage() {
       />
 
       {activeFilterChips.length > 0 ? (
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-1.5">
           {activeFilterChips.map((chip) => (
             <button
               key={chip.key}
               type="button"
               onClick={chip.onClear}
-              className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 shadow-sm transition-colors hover:border-slate-300 hover:text-slate-900"
+              className="inline-flex cursor-pointer items-center gap-1.5 border border-border bg-muted px-2.5 py-1 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/30 hover:text-foreground"
             >
               <span>{chip.label}</span>
-              <span className="text-slate-400">×</span>
+              <span className="text-muted-foreground/60">×</span>
             </button>
           ))}
         </div>
@@ -526,30 +513,30 @@ export function QuestionBankPage() {
       <CuratorAIBanner />
 
       {isLoading ? (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-3">
           {filters.view === "grid" ? (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
               {Array.from({ length: filters.limit }).map((_, i) => (
                 <div
                   key={i}
-                  className="h-[180px] animate-pulse rounded-2xl bg-slate-100"
+                  className="h-[160px] animate-pulse bg-muted"
                 />
               ))}
             </div>
           ) : (
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-1.5">
               {Array.from({ length: filters.limit }).map((_, i) => (
                 <div
                   key={i}
-                  className="h-14 animate-pulse rounded-2xl bg-slate-100"
+                  className="h-12 animate-pulse bg-muted"
                 />
               ))}
             </div>
           )}
         </div>
       ) : isError ? (
-        <div className="flex flex-col items-center gap-3 rounded-3xl border border-slate-200 bg-white py-16 text-center shadow-sm">
-          <p className="text-sm font-medium text-slate-600">
+        <div className="flex flex-col items-center gap-3 border border-border bg-card py-14 text-center">
+          <p className="text-sm font-medium text-muted-foreground">
             Failed to load library items.
           </p>
           <Button
@@ -561,15 +548,15 @@ export function QuestionBankPage() {
           </Button>
         </div>
       ) : items.length === 0 ? (
-        <div className="flex flex-col items-center gap-4 rounded-3xl border border-slate-200 bg-white py-16 text-center shadow-sm">
-          <div className="flex size-14 items-center justify-center rounded-full bg-slate-100">
-            <BookOpen className="size-6 text-slate-400" />
+        <div className="flex flex-col items-center gap-4 border border-border bg-card py-14 text-center">
+          <div className="flex size-12 items-center justify-center bg-muted">
+            <BookOpen className="size-5 text-muted-foreground" />
           </div>
           <div>
-            <p className="text-sm font-semibold text-slate-700">
+            <p className="text-sm font-semibold text-foreground">
               No items found
             </p>
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-0.5 text-xs text-muted-foreground">
               Try adjusting your filters or create new content.
             </p>
           </div>
@@ -579,7 +566,6 @@ export function QuestionBankPage() {
             </Button>
             <Button
               size="sm"
-              className="bg-green-600 text-white hover:bg-green-700"
               onClick={() =>
                 router.push(
                   filters.mode === "PASSAGES"
@@ -594,7 +580,7 @@ export function QuestionBankPage() {
           </div>
         </div>
       ) : filters.view === "grid" ? (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {filters.mode === "QUESTIONS"
             ? (items as Question[]).map((question) => (
                 <QuestionCard
@@ -631,8 +617,8 @@ export function QuestionBankPage() {
           )}
         </div>
       ) : (
-        <div className="flex flex-col gap-2">
-          <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-[10px] font-semibold uppercase tracking-wide text-slate-400">
+        <div className="flex flex-col gap-1.5">
+          <div className="flex items-center gap-3 border-b border-border bg-muted/40 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.1em] text-muted-foreground">
             <span className="w-12 shrink-0 text-center">Type</span>
             <span className="flex-1">
               {filters.mode === "QUESTIONS" ? "Question" : "Passage"}
@@ -679,25 +665,25 @@ export function QuestionBankPage() {
       )}
 
       {pagination ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
           <div className="flex flex-wrap items-center gap-3">
-            <p className="text-sm text-slate-500">
+            <p className="text-xs text-muted-foreground">
               Page{" "}
-              <span className="font-semibold text-slate-900">
+              <span className="font-semibold text-foreground">
                 {pagination.page}
               </span>{" "}
               of{" "}
-              <span className="font-semibold text-slate-900">
+              <span className="font-semibold text-foreground">
                 {pagination.totalPages}
               </span>{" "}
-              •{" "}
-              <span className="font-semibold text-slate-900">
+              &middot;{" "}
+              <span className="font-semibold text-foreground">
                 {pagination.total}
               </span>{" "}
               total
             </p>
             <div className="flex items-center gap-2">
-              <span className="text-sm text-slate-500">Page size</span>
+              <span className="text-xs text-muted-foreground">Per page</span>
               <select
                 value={filters.limit}
                 onChange={(event) =>
@@ -706,7 +692,7 @@ export function QuestionBankPage() {
                     page: 1,
                   })
                 }
-                className="h-9 rounded-xl border border-slate-200 bg-white px-3 text-sm outline-none"
+                className="h-8 border border-border bg-card px-2 text-xs text-foreground outline-none"
               >
                 <option value={12}>12</option>
                 <option value={24}>24</option>
@@ -755,15 +741,15 @@ export function QuestionBankPage() {
         open={!!previewTarget}
         onOpenChange={(open) => !open && setPreviewTarget(null)}
       >
-        <DialogContent className="max-h-[90vh] max-w-4xl overflow-y-auto rounded-3xl border-slate-200 p-0">
-          <div className="border-b border-slate-200 bg-slate-50 px-6 py-5">
+        <DialogContent className="max-h-[90vh] max-w-4xl overflow-y-auto border-border p-0">
+          <div className="border-b border-border bg-muted/40 px-6 py-4">
             <DialogHeader>
-              <DialogTitle>
+              <DialogTitle className="text-sm font-semibold">
                 {previewTarget?.kind === "passage"
                   ? "Passage Details"
                   : "Question Details"}
               </DialogTitle>
-              <DialogDescription>
+              <DialogDescription className="text-xs">
                 Full content and metadata for the selected library item.
               </DialogDescription>
             </DialogHeader>
@@ -771,52 +757,52 @@ export function QuestionBankPage() {
 
           <div className="px-6 py-5">
             {previewLoading ? (
-              <div className="flex items-center gap-3 py-12 text-sm text-slate-500">
-                <div className="size-4 animate-spin rounded-full border-2 border-slate-200 border-t-slate-700" />
-                Loading details...
+              <div className="flex items-center gap-3 py-12 text-sm text-muted-foreground">
+                <div className="size-4 animate-spin border-2 border-border border-t-foreground" />
+                Loading details…
               </div>
             ) : previewTarget?.kind === "question" && previewQuestion ? (
-              <div className="space-y-6">
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                  <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+              <div className="space-y-5">
+                <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+                  <div className="border border-border bg-muted/40 p-3">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                       Type
                     </p>
-                    <p className="mt-2 text-sm font-semibold text-slate-900">
+                    <p className="mt-1.5 text-sm font-semibold text-foreground">
                       {previewQuestion.type}
                     </p>
                   </div>
-                  <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                  <div className="border border-border bg-muted/40 p-3">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                       Difficulty
                     </p>
-                    <p className="mt-2 text-sm font-semibold text-slate-900">
+                    <p className="mt-1.5 text-sm font-semibold text-foreground">
                       {previewQuestion.difficulty}
                     </p>
                   </div>
-                  <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                  <div className="border border-border bg-muted/40 p-3">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                       Status
                     </p>
-                    <p className="mt-2 text-sm font-semibold text-slate-900">
+                    <p className="mt-1.5 text-sm font-semibold text-foreground">
                       {previewQuestion.status}
                     </p>
                   </div>
-                  <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                  <div className="border border-border bg-muted/40 p-3">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                       Marks
                     </p>
-                    <p className="mt-2 text-sm font-semibold text-slate-900">
+                    <p className="mt-1.5 text-sm font-semibold text-foreground tabular-nums">
                       {previewQuestion.marks} / -{previewQuestion.negativeMarks}
                     </p>
                   </div>
                 </div>
 
-                <section className="space-y-2">
-                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
+                <section className="space-y-1.5">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                     Question
                   </p>
-                  <div className="rounded-2xl border border-slate-200 bg-white p-4">
+                  <div className="border border-border bg-card p-4">
                     <div
                       className="prose prose-slate max-w-none text-sm"
                       dangerouslySetInnerHTML={{
@@ -824,7 +810,7 @@ export function QuestionBankPage() {
                       }}
                     />
                     {!previewQuestion.questionText && (
-                      <p className="text-sm text-slate-500">
+                      <p className="text-sm text-muted-foreground">
                         {previewQuestionText || "No question text."}
                       </p>
                     )}
@@ -833,22 +819,22 @@ export function QuestionBankPage() {
 
                 {previewQuestion.options &&
                 previewQuestion.options.length > 0 ? (
-                  <section className="space-y-2">
-                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
+                  <section className="space-y-1.5">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                       Options
                     </p>
-                    <div className="grid gap-2">
+                    <div className="grid gap-1.5">
                       {previewQuestion.options.map((option, index) => (
                         <div
                           key={option.id}
                           className={cn(
-                            "rounded-2xl border px-4 py-3 text-sm",
+                            "border px-4 py-2.5 text-sm",
                             option.isCorrect
-                              ? "border-green-200 bg-green-50 text-green-900"
-                              : "border-slate-200 bg-slate-50 text-slate-700",
+                              ? "border-success-200 bg-success-100 text-success-900"
+                              : "border-border bg-muted/40 text-foreground",
                           )}
                         >
-                          <span className="mr-2 font-semibold text-slate-500">
+                          <span className="mr-2 font-semibold text-muted-foreground">
                             {index + 1}.
                           </span>
                           {option.text}
@@ -860,20 +846,20 @@ export function QuestionBankPage() {
 
                 <div className="grid gap-4 lg:grid-cols-2">
                   <section className="space-y-2">
-                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                       Correct Answer
                     </p>
-                    <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
+                    <div className="border border-border bg-muted/40 p-3 text-sm text-foreground">
                       {Array.isArray(previewQuestion.correctAnswer)
                         ? previewQuestion.correctAnswer.join(", ")
                         : previewQuestion.correctAnswer || "Not set"}
                     </div>
                   </section>
                   <section className="space-y-2">
-                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                       Explanation
                     </p>
-                    <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
+                    <div className="border border-border bg-muted/40 p-3 text-sm text-foreground">
                       {previewQuestion.explanation || "No explanation."}
                     </div>
                   </section>
@@ -881,20 +867,20 @@ export function QuestionBankPage() {
 
                 <div className="grid gap-4 lg:grid-cols-2">
                   <section className="space-y-2">
-                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                       Mapped Levels
                     </p>
-                    <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
+                    <div className="border border-border bg-muted/40 p-3 text-sm text-foreground">
                       {previewLevelNames.length
                         ? previewLevelNames.join(", ")
                         : "No level mapping."}
                     </div>
                   </section>
                   <section className="space-y-2">
-                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                       Mapped Topics
                     </p>
-                    <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
+                    <div className="border border-border bg-muted/40 p-3 text-sm text-foreground">
                       {previewTopicNames.length
                         ? previewTopicNames.join(", ")
                         : "No topic mapping."}
@@ -903,27 +889,27 @@ export function QuestionBankPage() {
                 </div>
 
                 <div className="grid gap-4 lg:grid-cols-3">
-                  <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                  <div className="border border-border bg-muted/40 p-3 text-sm text-foreground">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                       Bloom&apos;s
                     </p>
-                    <p className="mt-2 font-medium text-slate-900">
+                    <p className="mt-1.5 font-medium text-foreground">
                       {previewQuestion.bloomsLevel || "Not set"}
                     </p>
                   </div>
-                  <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                  <div className="border border-border bg-muted/40 p-3 text-sm text-foreground">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                       Language
                     </p>
-                    <p className="mt-2 font-medium text-slate-900">
+                    <p className="mt-1.5 font-medium text-foreground">
                       {previewQuestion.language || "Not set"}
                     </p>
                   </div>
-                  <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                  <div className="border border-border bg-muted/40 p-3 text-sm text-foreground">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                       Time Limit
                     </p>
-                    <p className="mt-2 font-medium text-slate-900">
+                    <p className="mt-1.5 font-medium text-foreground">
                       {previewQuestion.timeLimit
                         ? `${previewQuestion.timeLimit} sec`
                         : "Not set"}
@@ -933,18 +919,18 @@ export function QuestionBankPage() {
 
                 <div className="grid gap-4 lg:grid-cols-2">
                   <section className="space-y-2">
-                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                       Hint
                     </p>
-                    <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
+                    <div className="border border-border bg-muted/40 p-3 text-sm text-foreground">
                       {previewQuestion.hint || "No hint."}
                     </div>
                   </section>
                   <section className="space-y-2">
-                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                       Tags
                     </p>
-                    <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
+                    <div className="border border-border bg-muted/40 p-3 text-sm text-foreground">
                       {previewQuestion.tags?.length
                         ? previewQuestion.tags.join(", ")
                         : "No tags."}
@@ -953,27 +939,27 @@ export function QuestionBankPage() {
                 </div>
 
                 <div className="grid gap-4 lg:grid-cols-3">
-                  <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                  <div className="border border-border bg-muted/40 p-3 text-sm text-foreground">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                       Source
                     </p>
-                    <p className="mt-2 font-medium text-slate-900">
+                    <p className="mt-1.5 font-medium text-foreground">
                       {previewQuestion.source || "Not set"}
                     </p>
                   </div>
-                  <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                  <div className="border border-border bg-muted/40 p-3 text-sm text-foreground">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                       Premium
                     </p>
-                    <p className="mt-2 font-medium text-slate-900">
+                    <p className="mt-1.5 font-medium text-foreground">
                       {previewQuestion.isPremium ? "Yes" : "No"}
                     </p>
                   </div>
-                  <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                  <div className="border border-border bg-muted/40 p-3 text-sm text-foreground">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                       Passage
                     </p>
-                    <p className="mt-2 font-medium text-slate-900">
+                    <p className="mt-1.5 font-medium text-foreground">
                       {previewQuestion.pId
                         ? `P-${previewQuestion.pId}`
                         : "Standalone"}
@@ -984,54 +970,54 @@ export function QuestionBankPage() {
             ) : previewTarget?.kind === "passage" && previewPassage ? (
               <div className="space-y-6">
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                  <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                  <div className="border border-border bg-muted/40 p-3">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                       Status
                     </p>
-                    <p className="mt-2 text-sm font-semibold text-slate-900">
+                    <p className="mt-1.5 text-sm font-semibold text-foreground">
                       {previewPassage.status}
                     </p>
                   </div>
-                  <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                  <div className="border border-border bg-muted/40 p-3">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                       Questions
                     </p>
-                    <p className="mt-2 text-sm font-semibold text-slate-900">
+                    <p className="mt-1.5 text-sm font-semibold text-foreground">
                       {previewPassageQuestions.length}
                     </p>
                   </div>
-                  <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                  <div className="border border-border bg-muted/40 p-3">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                       Marks
                     </p>
-                    <p className="mt-2 text-sm font-semibold text-slate-900">
+                    <p className="mt-1.5 text-sm font-semibold text-foreground">
                       {previewPassage.totalMarks ?? "Not set"}
                     </p>
                   </div>
-                  <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                  <div className="border border-border bg-muted/40 p-3">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                       Language
                     </p>
-                    <p className="mt-2 text-sm font-semibold text-slate-900">
+                    <p className="mt-1.5 text-sm font-semibold text-foreground">
                       {previewPassage.language || "Not set"}
                     </p>
                   </div>
                 </div>
 
                 <section className="space-y-2">
-                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                     Title
                   </p>
-                  <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm font-medium text-slate-900">
+                  <div className="border border-border bg-muted/40 p-3 text-sm font-medium text-foreground">
                     {previewPassage.title || "Untitled passage"}
                   </div>
                 </section>
 
                 <section className="space-y-2">
-                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                     Passage Content
                   </p>
-                  <div className="rounded-2xl border border-slate-200 bg-white p-4">
+                  <div className="border border-border bg-card p-3">
                     <div
                       className="prose prose-slate max-w-none text-sm"
                       dangerouslySetInnerHTML={{
@@ -1039,7 +1025,7 @@ export function QuestionBankPage() {
                       }}
                     />
                     {!previewPassage.content && (
-                      <p className="text-sm text-slate-500">
+                      <p className="text-sm text-muted-foreground">
                         {previewPassageText || "No passage content."}
                       </p>
                     )}
@@ -1047,19 +1033,19 @@ export function QuestionBankPage() {
                 </section>
 
                 <div className="grid gap-4 lg:grid-cols-2">
-                  <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                  <div className="border border-border bg-muted/40 p-3 text-sm text-foreground">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                       Source
                     </p>
-                    <p className="mt-2 font-medium text-slate-900">
+                    <p className="mt-1.5 font-medium text-foreground">
                       {previewPassage.source || "Not set"}
                     </p>
                   </div>
-                  <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-slate-500">
+                  <div className="border border-border bg-muted/40 p-3 text-sm text-foreground">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                       Premium
                     </p>
-                    <p className="mt-2 font-medium text-slate-900">
+                    <p className="mt-1.5 font-medium text-foreground">
                       {previewPassage.isPremium ? "Yes" : "No"}
                     </p>
                   </div>
@@ -1067,20 +1053,20 @@ export function QuestionBankPage() {
 
                 <div className="grid gap-4 lg:grid-cols-2">
                   <section className="space-y-2">
-                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                       Mapped Levels
                     </p>
-                    <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
+                    <div className="border border-border bg-muted/40 p-3 text-sm text-foreground">
                       {previewPassageLevelNames.length
                         ? previewPassageLevelNames.join(", ")
                         : "No level mapping."}
                     </div>
                   </section>
                   <section className="space-y-2">
-                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                       Mapped Topics
                     </p>
-                    <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
+                    <div className="border border-border bg-muted/40 p-3 text-sm text-foreground">
                       {previewPassageTopicNames.length
                         ? previewPassageTopicNames.join(", ")
                         : "No topic mapping."}
@@ -1090,7 +1076,7 @@ export function QuestionBankPage() {
 
                 <section className="space-y-3">
                   <div className="flex items-center justify-between gap-3">
-                    <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                       Child Questions
                     </p>
                     <Button
@@ -1118,17 +1104,17 @@ export function QuestionBankPage() {
                               qId: question.qId,
                             })
                           }
-                          className="flex w-full items-start justify-between gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-left transition-colors hover:border-slate-300 hover:bg-white"
+                          className="flex w-full cursor-pointer items-start justify-between gap-3 border border-border bg-muted/40 px-4 py-3 text-left transition-colors hover:border-primary/25 hover:bg-card"
                         >
                           <div className="min-w-0 flex-1">
-                            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
+                            <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
                               Question {index + 1} • {question.type}
                             </p>
-                            <p className="mt-1 line-clamp-2 text-sm text-slate-800">
+                            <p className="mt-1 line-clamp-2 text-sm text-foreground">
                               {stripHtml(question.questionText)}
                             </p>
                           </div>
-                          <div className="shrink-0 text-right text-xs text-slate-500">
+                          <div className="shrink-0 text-right text-xs text-muted-foreground">
                             <p>{question.marks} marks</p>
                             <p>{question.status}</p>
                           </div>
@@ -1136,14 +1122,14 @@ export function QuestionBankPage() {
                       ))}
                     </div>
                   ) : (
-                    <div className="rounded-2xl border border-dashed border-slate-300 px-4 py-8 text-center text-sm text-slate-500">
+                    <div className="border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">
                       No child questions in this passage yet.
                     </div>
                   )}
                 </section>
               </div>
             ) : (
-              <div className="py-12 text-sm text-slate-500">
+              <div className="py-12 text-sm text-muted-foreground">
                 Unable to load details.
               </div>
             )}

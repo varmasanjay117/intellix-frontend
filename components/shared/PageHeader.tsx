@@ -13,7 +13,7 @@ export function PageHeader({ title, description, actionLabel, onAction }: PageHe
   return (
     <div className="flex items-center justify-between">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900">{title}</h1>
+        <h1 className="text-xl font-semibold text-foreground tracking-tight">{title}</h1>
         {description && <p className="mt-1 text-sm text-muted-foreground">{description}</p>}
       </div>
       {actionLabel && onAction && (

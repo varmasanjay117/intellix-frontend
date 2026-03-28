@@ -109,7 +109,7 @@ interface AssessmentSelectPageProps {
 }
 
 export function AssessmentSelectPage({ onBack, onContinue }: AssessmentSelectPageProps) {
-  const [selected, setSelected] = useState<Set<string>>(new Set(["2"]));
+  const [selectedId, setSelectedId] = useState<string | null>("2");
   const [page, setPage] = useState(1);
 
   const totalPages = Math.ceil(ALL_ASSESSMENTS.length / PAGE_SIZE);
@@ -120,20 +120,11 @@ export function AssessmentSelectPage({ onBack, onContinue }: AssessmentSelectPag
   }, [page]);
 
   const toggleSelect = (id: string) => {
-    setSelected((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) {
-        next.delete(id);
-      } else {
-        next.add(id);
-      }
-      return next;
-    });
+    setSelectedId((current) => (current === id ? null : id));
   };
 
   return (
     <div className="page-shell flex flex-col gap-6">
-      {/* Page header card — matches pattern from assessments-page.tsx */}
       <div className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-6 shadow-sm">
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
           <div className="flex flex-col gap-1">
@@ -144,19 +135,16 @@ export function AssessmentSelectPage({ onBack, onContinue }: AssessmentSelectPag
               Select Assessments
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">
-              Choose the assessments you want to include in this evaluation session. You can select multiple.
+              Choose one assessment to continue. Review the scope, timing, and complexity before moving ahead.
             </p>
           </div>
 
-          {/* Selected count + progress */}
           <div className="flex shrink-0 flex-col items-end gap-3 lg:min-w-[200px]">
-            {selected.size > 0 && (
+            {selectedId ? (
               <span className="rounded-full bg-accent px-3.5 py-1.5 text-sm font-medium text-accent-foreground">
-                {selected.size} assessment{selected.size !== 1 ? "s" : ""} selected
+                1 assessment selected
               </span>
-            )}
-
-            {/* Step progress bars */}
+            ) : null}
             <div className="flex w-full items-end gap-1.5">
               {[
                 { label: "Setup", step: 1 },
@@ -185,19 +173,17 @@ export function AssessmentSelectPage({ onBack, onContinue }: AssessmentSelectPag
         </div>
       </div>
 
-      {/* Card grid */}
-      <div className="grid gap-4 xl:grid-cols-3 sm:grid-cols-2">
+      <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
         {pageItems.map((assessment) => (
           <AssessmentCard
             key={assessment.id}
             assessment={assessment}
-            selected={selected.has(assessment.id)}
+            selected={selectedId === assessment.id}
             onToggle={toggleSelect}
           />
         ))}
       </div>
 
-      {/* Pagination — matches pattern from assessments-page.tsx */}
       <div className="flex items-center justify-between rounded-xl border border-border bg-card px-4 py-3 text-sm shadow-sm">
         <p className="text-muted-foreground">
           Page {page} of {totalPages}
@@ -213,7 +199,6 @@ export function AssessmentSelectPage({ onBack, onContinue }: AssessmentSelectPag
             Back
           </Button>
 
-          {/* Page number pills */}
           <div className="hidden items-center gap-1 sm:flex">
             {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
               <button
@@ -244,11 +229,10 @@ export function AssessmentSelectPage({ onBack, onContinue }: AssessmentSelectPag
         </div>
       </div>
 
-      {/* Bottom action bar */}
       <div className="flex items-center justify-between rounded-xl border border-border bg-card px-5 py-4 shadow-sm">
         <Button
           type="button"
-          variant="outline"
+          variant="ghost"
           onClick={onBack}
           className="gap-2"
         >
@@ -257,18 +241,18 @@ export function AssessmentSelectPage({ onBack, onContinue }: AssessmentSelectPag
         </Button>
 
         <div className="flex items-center gap-3">
-          {selected.size === 0 && (
+          {!selectedId && (
             <p className="text-sm text-muted-foreground">
-              Select at least one assessment to continue
+              Select an assessment to continue
             </p>
           )}
           <Button
             type="button"
-            disabled={selected.size === 0}
-            onClick={() => onContinue?.(Array.from(selected))}
+            disabled={!selectedId}
+            onClick={() => onContinue?.(selectedId ? [selectedId] : [])}
             className="gap-2"
           >
-            Continue to Review
+            Next
             <ChevronRight className="size-4" />
           </Button>
         </div>

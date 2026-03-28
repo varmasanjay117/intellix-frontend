@@ -177,22 +177,14 @@
   --chart-3: var(--success-500);
   --chart-4: var(--warning-500);
   --chart-5: var(--danger-500);
-  --radius: 0.875rem;
+  --radius: 0.25rem;
   --brand-gradient: linear-gradient(150deg, #0f6060 0%, #0d4f4f 45%, #072e2e 100%);
   --shadow-color: 190 45% 14%;
-  --shadow-xs: 0 1px 2px 0 hsl(var(--shadow-color) / 0.05);
-  --shadow-sm:
-    0 1px 2px 0 hsl(var(--shadow-color) / 0.05),
-    0 6px 16px -12px hsl(var(--shadow-color) / 0.18);
-  --shadow-md:
-    0 6px 18px -10px hsl(var(--shadow-color) / 0.14),
-    0 14px 36px -20px hsl(var(--shadow-color) / 0.2);
-  --shadow-lg:
-    0 12px 28px -16px hsl(var(--shadow-color) / 0.18),
-    0 24px 48px -28px hsl(var(--shadow-color) / 0.24);
-  --shadow-xl:
-    0 18px 44px -20px hsl(var(--shadow-color) / 0.24),
-    0 32px 72px -32px hsl(var(--shadow-color) / 0.28);
+  --shadow-xs: 0 1px 2px 0 hsl(var(--shadow-color) / 0.04);
+  --shadow-sm: 0 1px 3px 0 hsl(var(--shadow-color) / 0.08);
+  --shadow-md: 0 2px 8px -2px hsl(var(--shadow-color) / 0.10);
+  --shadow-lg: 0 4px 16px -4px hsl(var(--shadow-color) / 0.12);
+  --shadow-xl: 0 8px 24px -6px hsl(var(--shadow-color) / 0.14);
   --sidebar: 180 22% 97%;
   --sidebar-foreground: 195 28% 15%;
   --sidebar-primary: var(--primary-800);
@@ -251,8 +243,6 @@
 
   body {
     @apply min-h-screen bg-background text-foreground antialiased;
-    background-image:
-      radial-gradient(circle at top, hsl(var(--primary-100) / 0.55), transparent 28%);
   }
 
   ::selection {
@@ -262,15 +252,15 @@
 }
 
 @utility surface-panel {
-  @apply rounded-xl border border-border bg-card text-card-foreground shadow-sm;
+  @apply rounded border border-border bg-card text-card-foreground shadow-sm;
 }
 
 @utility surface-panel-interactive {
-  @apply surface-panel transition-transform duration-200 ease-out hover:-translate-y-0.5 hover:shadow-md;
+  @apply surface-panel transition-colors duration-200 ease-out hover:border-primary/30 hover:shadow-md;
 }
 
 @utility control-focus {
-  @apply focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-ring/15 focus-visible:border-ring;
+  @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:border-ring;
 }
 
 @utility page-shell {

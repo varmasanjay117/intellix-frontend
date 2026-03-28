@@ -7,13 +7,6 @@ import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -79,72 +72,104 @@ function statusVariant(status: TestStatus) {
   return "default";
 }
 
+type Complexity = "low" | "medium" | "high";
+
+function deriveComplexity(test: TestListItem): Complexity {
+  if (test.totalQuestions <= 15) return "low";
+  if (test.totalQuestions <= 25) return "medium";
+  return "high";
+}
+
+function deriveTags(test: TestListItem): string[] {
+  const typeTag = test.type.toLowerCase().replace(/_/g, " ");
+  const visTag = test.visibility.toLowerCase();
+  return [typeTag, visTag];
+}
+
+function complexityColor(level: Complexity) {
+  if (level === "low") return "text-success-700";
+  if (level === "medium") return "text-warning-700";
+  return "text-danger-700";
+}
+
 function AssessmentCard({
   test,
   onDelete,
 }: {
   test: TestListItem;
-  onDelete: (testId: number) => void;
+  onDelete: (id: number) => void;
 }) {
+  const complexity = deriveComplexity(test);
+  const tags = deriveTags(test);
+  const description =
+    (test as TestListItem & { description?: string }).description ??
+    `A ${complexity} complexity assessment with ${test.totalQuestions} questions covering ${tags[0]}.`;
+
   return (
-    <Card className="transition-transform duration-200 hover:-translate-y-0.5 hover:shadow-md">
-      <CardHeader className="gap-3">
-        <div className="flex items-start justify-between gap-3">
-          <div className="space-y-1">
-            <Badge variant={statusVariant(test.status)}>{test.status}</Badge>
-            <CardTitle>{test.title}</CardTitle>
-            <CardDescription>
-              {test.type} • {test.visibility}
-            </CardDescription>
-          </div>
-        </div>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="grid grid-cols-2 gap-3 text-sm">
-          <div className="rounded-lg border border-border bg-muted/40 p-3">
-            <p className="text-xs uppercase tracking-wide text-muted-foreground">
-              Duration
-            </p>
-            <p className="mt-1 font-medium">{test.duration} min</p>
-          </div>
-          <div className="rounded-lg border border-border bg-muted/40 p-3">
-            <p className="text-xs uppercase tracking-wide text-muted-foreground">
-              Questions
-            </p>
-            <p className="mt-1 font-medium">{test.totalQuestions}</p>
-          </div>
-          <div className="rounded-lg border border-border bg-muted/40 p-3">
-            <p className="text-xs uppercase tracking-wide text-muted-foreground">
-              Marks
-            </p>
-            <p className="mt-1 font-medium">{test.totalMarks}</p>
-          </div>
-          <div className="rounded-lg border border-border bg-muted/40 p-3">
-            <p className="text-xs uppercase tracking-wide text-muted-foreground">
-              Created
-            </p>
-            <p className="mt-1 font-medium">{formatDate(test.createdAt)}</p>
-          </div>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button asChild size="sm" className="flex-1">
-            <Link
-              href={`/assessments/add-update?testId=${test.testId}&mode=update`}
+    <div className="flex h-full flex-col border border-border bg-card p-4 shadow-sm transition-colors duration-200 hover:border-primary/25 hover:shadow-md">
+      {/* Header row */}
+      <div className="mb-3 flex items-start justify-between gap-2">
+        <div className="flex flex-wrap gap-1">
+          {tags.map((tag) => (
+            <span
+              key={tag}
+              className="bg-muted px-2 py-0.5 text-[11px] font-medium capitalize text-muted-foreground"
             >
-              <Pencil data-icon="inline-start" />
-              Edit
-            </Link>
-          </Button>
-          <Button
-            variant="outline"
-            size="icon-sm"
-            onClick={() => onDelete(test.testId)}
-          >
-            <Trash2 />
-          </Button>
+              {tag}
+            </span>
+          ))}
         </div>
-      </CardContent>
-    </Card>
+        <div className="flex items-center gap-1 shrink-0">
+          <Link
+            href={`/assessments/add-update?testId=${test.testId}&mode=update`}
+            className="flex h-7 w-7 cursor-pointer items-center justify-center text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            aria-label={`Edit ${test.title}`}
+          >
+            <Pencil className="h-3.5 w-3.5" />
+          </Link>
+          <button
+            type="button"
+            onClick={() => onDelete(test.testId)}
+            className="flex h-7 w-7 cursor-pointer items-center justify-center text-muted-foreground transition-colors hover:bg-danger-100 hover:text-danger-700"
+            aria-label={`Delete ${test.title}`}
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      </div>
+
+      {/* Title + description */}
+      <div className="mb-4">
+        <h3 className="mb-1 text-sm font-semibold leading-snug text-foreground">
+          {test.title}
+        </h3>
+        <p className="line-clamp-2 text-xs leading-5 text-muted-foreground">
+          {description}
+        </p>
+      </div>
+
+      {/* Stats footer */}
+      <div className="mt-auto grid grid-cols-3 gap-2 border-t border-border pt-3">
+        <div>
+          <p className="text-[10px] font-medium text-muted-foreground">Questions</p>
+          <p className="mt-0.5 text-xs font-semibold text-foreground tabular-nums">
+            {test.totalQuestions}
+          </p>
+        </div>
+        <div>
+          <p className="text-[10px] font-medium text-muted-foreground">Duration</p>
+          <p className="mt-0.5 text-xs font-semibold text-foreground tabular-nums">
+            {test.duration} min
+          </p>
+        </div>
+        <div>
+          <p className="text-[10px] font-medium text-muted-foreground">Complexity</p>
+          <p className={`mt-0.5 text-xs font-semibold capitalize ${complexityColor(complexity)}`}>
+            {complexity}
+          </p>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -184,121 +209,118 @@ export function AssessmentsPage() {
   };
 
   return (
-    <div className="page-shell flex flex-col gap-6">
-      <div className="flex flex-col gap-4 rounded-2xl border border-border bg-card p-6 shadow-sm">
-        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
-          <div>
-            <p className="text-sm font-medium text-primary">Assessments</p>
-            <h1 className="mt-1 text-2xl font-semibold tracking-tight">
-              Create and manage tests
-            </h1>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Setup metadata, compose questions and passages, and control
-              publish state from one flow.
-            </p>
-          </div>
-          <Button asChild>
-            <Link href="/assessments/add-update">
-              <Plus data-icon="inline-start" />
-              Create Assessment
-            </Link>
-          </Button>
+    <div className="flex flex-col gap-4">
+      {/* Page header */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <h1 className="text-base font-semibold tracking-tight text-foreground">Assessments</h1>
+          <p className="mt-0.5 text-xs text-muted-foreground">
+            Create, manage and publish tests from one place.
+          </p>
         </div>
+        <Button asChild size="sm">
+          <Link href="/assessments/add-update">
+            <Plus data-icon="inline-start" />
+            Create Assessment
+          </Link>
+        </Button>
+      </div>
 
-        <div className="grid gap-3 md:grid-cols-[1.5fr_repeat(3,minmax(0,0.8fr))_auto]">
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              value={q}
-              onChange={(event) => {
-                setPage(1);
-                setQ(event.target.value);
-              }}
-              placeholder="Search assessments"
-              className="pl-9"
-            />
-          </div>
-          <Select
-            value={type}
-            onValueChange={(value) => {
+      {/* Filters */}
+      <div className="grid gap-2 md:grid-cols-[1.5fr_repeat(3,minmax(0,0.8fr))_auto]">
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            value={q}
+            onChange={(event) => {
               setPage(1);
-              setType(value as TestType | "ALL");
+              setQ(event.target.value);
             }}
+            placeholder="Search assessments…"
+            className="pl-9 text-sm"
+          />
+        </div>
+        <Select
+          value={type}
+          onValueChange={(value) => {
+            setPage(1);
+            setType(value as TestType | "ALL");
+          }}
+        >
+          <SelectTrigger>
+            <SelectValue placeholder="Type" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectGroup>
+              {typeOptions.map((option) => (
+                <SelectItem key={option} value={option}>
+                  {option === "ALL" ? "All types" : option}
+                </SelectItem>
+              ))}
+            </SelectGroup>
+          </SelectContent>
+        </Select>
+        <Select
+          value={status}
+          onValueChange={(value) => {
+            setPage(1);
+            setStatus(value as TestStatus | "ALL");
+          }}
+        >
+          <SelectTrigger>
+            <SelectValue placeholder="Status" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectGroup>
+              {statusOptions.map((option) => (
+                <SelectItem key={option} value={option}>
+                  {option === "ALL" ? "All statuses" : option}
+                </SelectItem>
+              ))}
+            </SelectGroup>
+          </SelectContent>
+        </Select>
+        <Select
+          value={visibility}
+          onValueChange={(value) => {
+            setPage(1);
+            setVisibility(value as TestVisibility | "ALL");
+          }}
+        >
+          <SelectTrigger>
+            <SelectValue placeholder="Visibility" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectGroup>
+              {visibilityOptions.map((option) => (
+                <SelectItem key={option} value={option}>
+                  {option === "ALL" ? "All visibility" : option}
+                </SelectItem>
+              ))}
+            </SelectGroup>
+          </SelectContent>
+        </Select>
+        <div className="flex items-center gap-1 border border-border bg-muted/40 p-1">
+          <Button
+            variant={view === "grid" ? "secondary" : "ghost"}
+            size="icon-sm"
+            onClick={() => setView("grid")}
           >
-            <SelectTrigger>
-              <SelectValue placeholder="Type" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectGroup>
-                {typeOptions.map((option) => (
-                  <SelectItem key={option} value={option}>
-                    {option === "ALL" ? "All types" : option}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            </SelectContent>
-          </Select>
-          <Select
-            value={status}
-            onValueChange={(value) => {
-              setPage(1);
-              setStatus(value as TestStatus | "ALL");
-            }}
+            <Grid2X2 />
+          </Button>
+          <Button
+            variant={view === "list" ? "secondary" : "ghost"}
+            size="icon-sm"
+            onClick={() => setView("list")}
           >
-            <SelectTrigger>
-              <SelectValue placeholder="Status" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectGroup>
-                {statusOptions.map((option) => (
-                  <SelectItem key={option} value={option}>
-                    {option === "ALL" ? "All statuses" : option}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            </SelectContent>
-          </Select>
-          <Select
-            value={visibility}
-            onValueChange={(value) => {
-              setPage(1);
-              setVisibility(value as TestVisibility | "ALL");
-            }}
-          >
-            <SelectTrigger>
-              <SelectValue placeholder="Visibility" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectGroup>
-                {visibilityOptions.map((option) => (
-                  <SelectItem key={option} value={option}>
-                    {option === "ALL" ? "All visibility" : option}
-                  </SelectItem>
-                ))}
-              </SelectGroup>
-            </SelectContent>
-          </Select>
-          <div className="flex items-center gap-2 rounded-lg border border-border bg-muted/40 p-1">
-            <Button
-              variant={view === "grid" ? "secondary" : "ghost"}
-              size="icon-sm"
-              onClick={() => setView("grid")}
-            >
-              <Grid2X2 />
-            </Button>
-            <Button
-              variant={view === "list" ? "secondary" : "ghost"}
-              size="icon-sm"
-              onClick={() => setView("list")}
-            >
-              <List />
-            </Button>
-          </div>
+            <List />
+          </Button>
         </div>
       </div>
 
+      {/* Content */}
       {view === "grid" ? (
-        <div className="grid gap-4 xl:grid-cols-3">
+        <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {(testsQuery.data?.data ?? []).map((test) => (
             <AssessmentCard
               key={test.testId}
@@ -336,7 +358,7 @@ export function AssessmentsPage() {
                 <TableCell>{test.totalMarks}</TableCell>
                 <TableCell>{formatDate(test.createdAt)}</TableCell>
                 <TableCell className="text-right">
-                  <div className="flex justify-end gap-2">
+                  <div className="flex justify-end gap-1.5">
                     <Button asChild size="sm" variant="outline">
                       <Link
                         href={`/assessments/add-update?testId=${test.testId}&mode=update`}
@@ -360,8 +382,9 @@ export function AssessmentsPage() {
         </Table>
       )}
 
-      <div className="flex items-center justify-between rounded-xl border border-border bg-card px-4 py-3 text-sm shadow-sm">
-        <p className="text-muted-foreground">
+      {/* Pagination */}
+      <div className="flex items-center justify-between border-t border-border pt-3 text-xs text-muted-foreground">
+        <p>
           Page {testsQuery.data?.pagination.page ?? 1} of{" "}
           {testsQuery.data?.pagination.totalPages ?? 1}
         </p>
