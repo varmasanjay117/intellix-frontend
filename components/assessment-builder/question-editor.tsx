@@ -13,15 +13,25 @@ import { TrueFalseEditor } from "@/components/assessment-builder/question-types/
 import { useAssessmentBuilderStore } from "@/components/assessment-builder/lib/store";
 import type { AssessmentQuestion } from "@/components/assessment-builder/lib/types";
 
-export function QuestionEditor({ question }: { question: AssessmentQuestion }) {
-  const questions = useAssessmentBuilderStore((state) => state.questions);
+export function QuestionEditor({
+  question,
+  passageId,
+  index,
+}: {
+  question: AssessmentQuestion;
+  passageId?: string;
+  index?: number;
+}) {
+  const items = useAssessmentBuilderStore((state) => state.items);
   const updateQuestion = useAssessmentBuilderStore((state) => state.updateQuestion);
   const setQuestionType = useAssessmentBuilderStore((state) => state.setQuestionType);
 
-  const index = questions.findIndex((item) => item.id === question.id);
+  const questionIndex =
+    index ??
+    items.filter((item) => item.kind === "QUESTION").findIndex((item) => item.question.id === question.id);
 
   const handleQuestionChange = (next: AssessmentQuestion) => {
-    updateQuestion(question.id, () => next);
+    updateQuestion(question.id, () => next, passageId);
   };
 
   const renderEditor = () => {
@@ -49,24 +59,24 @@ export function QuestionEditor({ question }: { question: AssessmentQuestion }) {
           difficulty={question.difficulty}
           bloomsLevel={question.bloomsLevel}
           status={question.status}
-          onTypeChange={(type) => setQuestionType(question.id, type)}
+          onTypeChange={(type) => setQuestionType(question.id, type, passageId)}
           onDifficultyChange={(difficulty) =>
-            updateQuestion(question.id, (current) => ({ ...current, difficulty }))
+            updateQuestion(question.id, (current) => ({ ...current, difficulty }), passageId)
           }
           onBloomsLevelChange={(bloomsLevel) =>
-            updateQuestion(question.id, (current) => ({ ...current, bloomsLevel }))
+            updateQuestion(question.id, (current) => ({ ...current, bloomsLevel }), passageId)
           }
           onStatusChange={(status) =>
-            updateQuestion(question.id, (current) => ({ ...current, status }))
+            updateQuestion(question.id, (current) => ({ ...current, status }), passageId)
           }
         />
       }
       header={
         <QuestionHeader
-          indexLabel={`Question ${index + 1}`}
+          indexLabel={`Question ${questionIndex + 1}`}
           questionText={question.questionText}
           onQuestionTextChange={(questionText) =>
-            updateQuestion(question.id, (current) => ({ ...current, questionText }))
+            updateQuestion(question.id, (current) => ({ ...current, questionText }), passageId)
           }
         />
       }

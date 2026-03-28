@@ -50,13 +50,20 @@ function fmtDate(iso: string) {
 
 interface QuestionCardProps {
   question: Question;
+  onView?: (q: Question) => void;
   onDelete?: (q: Question) => void;
 }
 
-export function QuestionCard({ question, onDelete }: QuestionCardProps) {
+export function QuestionCard({ question, onView, onDelete }: QuestionCardProps) {
   const router = useRouter();
   const plain = stripHtml(question.questionText);
   const diff = DIFF_CONFIG[question.difficulty];
+  const levelNames = Array.from(
+    new Set(question.mappedTo?.map((mapping) => mapping.levelName).filter(Boolean) ?? []),
+  ) as string[];
+  const topicNames = Array.from(
+    new Set(question.mappedTo?.map((mapping) => mapping.topicName).filter(Boolean) ?? []),
+  ) as string[];
 
   return (
     <div className="group relative flex flex-col gap-3 rounded-xl border border-gray-100 bg-white p-4 shadow-sm hover:shadow-md transition-shadow">
@@ -75,12 +82,12 @@ export function QuestionCard({ question, onDelete }: QuestionCardProps) {
 
         {/* Hover actions */}
         <div className="flex shrink-0 items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
-          <button type="button" className="rounded-md p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors">
+          <button type="button" onClick={() => onView?.(question)} className="rounded-md p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors">
             <Eye className="size-3.5" />
           </button>
           <button
             type="button"
-            onClick={() => router.push(`/questions/add-update-question?qId=${question.qId}`)}
+            onClick={() => router.push(`/questions/add-update-question?qId=${question.qId}&mode=update`)}
             className="rounded-md p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors"
           >
             <Pencil className="size-3.5" />
@@ -114,6 +121,32 @@ export function QuestionCard({ question, onDelete }: QuestionCardProps) {
           {question.marks} PTS
         </span>
       </div>
+
+      {levelNames.length > 0 || topicNames.length > 0 ? (
+        <div className="flex flex-wrap gap-1.5">
+          {levelNames.slice(0, 2).map((levelName) => (
+            <span
+              key={levelName}
+              className="rounded-full bg-slate-100 px-2 py-1 text-[10px] font-medium text-slate-600"
+            >
+              Level: {levelName}
+            </span>
+          ))}
+          {topicNames.slice(0, 2).map((topicName) => (
+            <span
+              key={topicName}
+              className="rounded-full bg-blue-50 px-2 py-1 text-[10px] font-medium text-blue-700"
+            >
+              Topic: {topicName}
+            </span>
+          ))}
+          {levelNames.length + topicNames.length > 4 ? (
+            <span className="rounded-full bg-slate-50 px-2 py-1 text-[10px] font-medium text-slate-500">
+              +{levelNames.length + topicNames.length - 4} more
+            </span>
+          ) : null}
+        </div>
+      ) : null}
 
       {/* Footer */}
       <div className="flex items-center justify-between gap-2 text-[11px] text-gray-400">

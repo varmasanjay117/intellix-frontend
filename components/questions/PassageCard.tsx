@@ -25,17 +25,25 @@ function fmtDate(iso: string) {
 
 interface PassageCardProps {
   passage: Passage;
+  onView?: (p: Passage) => void;
   onDelete?: (p: Passage) => void;
   onDeleteQuestion?: (q: Question) => void;
+  onViewQuestion?: (q: Question) => void;
 }
 
-export function PassageCard({ passage, onDelete, onDeleteQuestion }: PassageCardProps) {
+export function PassageCard({ passage, onView, onDelete, onDeleteQuestion, onViewQuestion }: PassageCardProps) {
   const router = useRouter();
   const [expanded, setExpanded] = useState(false);
   const { data: fullPassage, isLoading } = useGetPassageById(passage.pId, expanded);
   const questions = fullPassage?.questions ?? [];
   const childCount = passage.childCount ?? questions.length;
   const plain = stripHtml(passage.content);
+  const levelNames = Array.from(
+    new Set(passage.mappedTo?.map((mapping) => mapping.levelName).filter(Boolean) ?? []),
+  ) as string[];
+  const topicNames = Array.from(
+    new Set(passage.mappedTo?.map((mapping) => mapping.topicName).filter(Boolean) ?? []),
+  ) as string[];
 
   return (
     <div className="group relative flex flex-col gap-0 rounded-xl border border-blue-100 bg-white shadow-sm hover:shadow-md transition-shadow overflow-hidden">
@@ -57,12 +65,12 @@ export function PassageCard({ passage, onDelete, onDeleteQuestion }: PassageCard
           </div>
 
           <div className="flex shrink-0 items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
-            <button type="button" className="rounded-md p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors">
+            <button type="button" onClick={() => onView?.(passage)} className="rounded-md p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors">
               <Eye className="size-3.5" />
             </button>
             <button
               type="button"
-              onClick={() => router.push(`/questions/add-update-question?pId=${passage.pId}&mode=passage`)}
+              onClick={() => router.push(`/questions/add-update-question?pId=${passage.pId}&mode=update`)}
               className="rounded-md p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors"
             >
               <Pencil className="size-3.5" />
@@ -76,7 +84,7 @@ export function PassageCard({ passage, onDelete, onDeleteQuestion }: PassageCard
               <PopoverContent className="w-40 p-1" align="end">
                 <button
                   type="button"
-                  onClick={() => router.push(`/questions/add-update-question?pId=${passage.pId}`)}
+                  onClick={() => router.push(`/questions/add-update-question?pId=${passage.pId}&mode=add-child`)}
                   className="flex w-full items-center gap-2 rounded-sm px-2 py-1.5 text-xs hover:bg-gray-50"
                 >
                   <Plus className="size-3" /> Add Question
@@ -103,6 +111,26 @@ export function PassageCard({ passage, onDelete, onDeleteQuestion }: PassageCard
               {passage.title ?? "Untitled Passage"}
             </p>
             <p className="mt-1 line-clamp-2 text-xs text-gray-500 leading-relaxed">{plain}</p>
+            {levelNames.length > 0 || topicNames.length > 0 ? (
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {levelNames.slice(0, 2).map((levelName) => (
+                  <span
+                    key={levelName}
+                    className="rounded-full bg-slate-100 px-2 py-1 text-[10px] font-medium text-slate-600"
+                  >
+                    Level: {levelName}
+                  </span>
+                ))}
+                {topicNames.slice(0, 2).map((topicName) => (
+                  <span
+                    key={topicName}
+                    className="rounded-full bg-blue-50 px-2 py-1 text-[10px] font-medium text-blue-700"
+                  >
+                    Topic: {topicName}
+                  </span>
+                ))}
+              </div>
+            ) : null}
           </div>
           {passage.totalMarks != null && (
             <span className="shrink-0 rounded-full bg-gray-100 px-2 py-0.5 text-[11px] font-semibold text-gray-600">
@@ -140,7 +168,8 @@ export function PassageCard({ passage, onDelete, onDeleteQuestion }: PassageCard
                 key={q.qId}
                 question={q}
                 index={i}
-                onEdit={(q) => router.push(`/questions/add-update-question?qId=${q.qId}`)}
+                onView={onViewQuestion}
+                onEdit={(q) => router.push(`/questions/add-update-question?qId=${q.qId}&mode=update`)}
                 onDelete={onDeleteQuestion}
               />
             ))
@@ -149,7 +178,7 @@ export function PassageCard({ passage, onDelete, onDeleteQuestion }: PassageCard
           )}
           <button
             type="button"
-            onClick={() => router.push(`/questions/add-update-question?pId=${passage.pId}`)}
+            onClick={() => router.push(`/questions/add-update-question?pId=${passage.pId}&mode=add-child`)}
             className="flex items-center justify-center gap-1.5 rounded-lg border border-dashed border-blue-200 py-2 text-xs font-medium text-blue-500 hover:border-blue-300 hover:text-blue-600 transition-colors mt-1"
           >
             <Plus className="size-3" />

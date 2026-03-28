@@ -1,5 +1,5 @@
-import { AssessmentBuilder } from "@/components/assessment-builder/assessment-builder";
+import { redirect } from "next/navigation";
 
 export default function AssessmentBuilderPage() {
-  return <AssessmentBuilder />;
+  redirect("/questions/add-update-question");
 }

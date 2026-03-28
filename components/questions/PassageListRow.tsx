@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { Crown, Eye, Pencil, Trash2, ChevronDown, ChevronRight, BookOpen, Plus } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { stripHtml } from "@/lib/strip-html";
 import { cn } from "@/lib/utils";
 import { useGetPassageById } from "@/services/question.service";
 import { PassageQuestionRow } from "./PassageQuestionRow";
@@ -24,17 +23,25 @@ function fmtDate(iso: string) {
 
 interface PassageListRowProps {
   passage: Passage;
+  onView?: (p: Passage) => void;
   onDelete?: (p: Passage) => void;
   onDeleteQuestion?: (q: Question) => void;
+  onViewQuestion?: (q: Question) => void;
 }
 
-export function PassageListRow({ passage, onDelete, onDeleteQuestion }: PassageListRowProps) {
+export function PassageListRow({ passage, onView, onDelete, onDeleteQuestion, onViewQuestion }: PassageListRowProps) {
   const router = useRouter();
   const [expanded, setExpanded] = useState(false);
   const { data: fullPassage, isLoading } = useGetPassageById(passage.pId, expanded);
   const questions = fullPassage?.questions ?? [];
   const childCount = passage.childCount ?? questions.length;
-  const plain = stripHtml(passage.content);
+  const levelNames = Array.from(
+    new Set(passage.mappedTo?.map((mapping) => mapping.levelName).filter(Boolean) ?? []),
+  ) as string[];
+  const topicNames = Array.from(
+    new Set(passage.mappedTo?.map((mapping) => mapping.topicName).filter(Boolean) ?? []),
+  ) as string[];
+  const mappingSummary = [levelNames[0], topicNames[0]].filter(Boolean).join(" • ");
 
   return (
     <div className="rounded-xl border border-blue-100 bg-white shadow-sm overflow-hidden">
@@ -59,12 +66,19 @@ export function PassageListRow({ passage, onDelete, onDeleteQuestion }: PassageL
 
         {/* Title + child count */}
         <div className="flex-1 min-w-0 flex items-center gap-2">
-          <p className={cn("line-clamp-1 text-sm font-medium text-gray-800", !passage.title && "italic text-gray-400")}>
-            {passage.title ?? "Untitled Passage"}
-          </p>
-          <span className="shrink-0 rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-600">
-            {childCount} Q
-          </span>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2">
+              <p className={cn("line-clamp-1 text-sm font-medium text-gray-800", !passage.title && "italic text-gray-400")}>
+                {passage.title ?? "Untitled Passage"}
+              </p>
+              <span className="shrink-0 rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-600">
+                {childCount} Q
+              </span>
+            </div>
+            {mappingSummary ? (
+              <p className="mt-0.5 line-clamp-1 text-xs text-slate-500">{mappingSummary}</p>
+            ) : null}
+          </div>
         </div>
 
         {/* Blank for difficulty col */}
@@ -87,12 +101,12 @@ export function PassageListRow({ passage, onDelete, onDeleteQuestion }: PassageL
 
         {/* Actions */}
         <div className="flex shrink-0 items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
-          <button type="button" className="rounded-md p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors">
+          <button type="button" onClick={() => onView?.(passage)} className="rounded-md p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors">
             <Eye className="size-3.5" />
           </button>
           <button
             type="button"
-            onClick={() => router.push(`/questions/add-update-question?pId=${passage.pId}&mode=passage`)}
+            onClick={() => router.push(`/questions/add-update-question?pId=${passage.pId}&mode=update`)}
             className="rounded-md p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors"
           >
             <Pencil className="size-3.5" />
@@ -121,7 +135,8 @@ export function PassageListRow({ passage, onDelete, onDeleteQuestion }: PassageL
                 key={q.qId}
                 question={q}
                 index={i}
-                onEdit={(q) => router.push(`/questions/add-update-question?qId=${q.qId}`)}
+                onView={onViewQuestion}
+                onEdit={(q) => router.push(`/questions/add-update-question?qId=${q.qId}&mode=update`)}
                 onDelete={onDeleteQuestion}
               />
             ))
@@ -130,7 +145,7 @@ export function PassageListRow({ passage, onDelete, onDeleteQuestion }: PassageL
           )}
           <button
             type="button"
-            onClick={() => router.push(`/questions/add-update-question?pId=${passage.pId}`)}
+            onClick={() => router.push(`/questions/add-update-question?pId=${passage.pId}&mode=add-child`)}
             className="flex items-center justify-center gap-1.5 rounded-lg border border-dashed border-blue-200 py-2 text-xs font-medium text-blue-500 hover:border-blue-300 hover:text-blue-600 transition-colors mt-1"
           >
             <Plus className="size-3" />

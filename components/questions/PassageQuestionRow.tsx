@@ -1,6 +1,6 @@
 "use client";
 
-import { Pencil, Trash2, GripVertical } from "lucide-react";
+import { Pencil, Trash2, GripVertical, Eye } from "lucide-react";
 import type { Question, QuestionType } from "@/types/question.types";
 import { stripHtml } from "@/lib/strip-html";
 import { cn } from "@/lib/utils";
@@ -32,11 +32,12 @@ const SEQUENCE_EMOJIS = ["①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧",
 interface PassageQuestionRowProps {
   question: Question;
   index: number;
+  onView?: (q: Question) => void;
   onEdit?: (q: Question) => void;
   onDelete?: (q: Question) => void;
 }
 
-export function PassageQuestionRow({ question, index, onEdit, onDelete }: PassageQuestionRowProps) {
+export function PassageQuestionRow({ question, index, onView, onEdit, onDelete }: PassageQuestionRowProps) {
   const plain = stripHtml(question.questionText);
   const truncated = plain.length > 60 ? plain.slice(0, 60) + "…" : plain;
 
@@ -66,6 +67,13 @@ export function PassageQuestionRow({ question, index, onEdit, onDelete }: Passag
 
       {/* Actions */}
       <div className="flex shrink-0 items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+        <button
+          type="button"
+          onClick={() => onView?.(question)}
+          className="rounded p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-700 transition-colors"
+        >
+          <Eye className="size-3" />
+        </button>
         <button
           type="button"
           onClick={() => onEdit?.(question)}

@@ -1,5 +1,8 @@
 import type {
+  AssessmentItem,
+  AssessmentPassage,
   AssessmentQuestion,
+  CreatePassagePayload,
   CreateQuestionPayload,
   FillBlankQuestion,
   IntegerQuestion,
@@ -19,15 +22,19 @@ export function createId(prefix: string) {
   return `${prefix}-${idCounter}`;
 }
 
+export function getQuestionPreview(question: AssessmentQuestion) {
+  return stripHtml(question.questionText || "Untitled question");
+}
+
+export function getPassagePreview(passage: AssessmentPassage) {
+  return stripHtml(passage.title || passage.content || "Untitled passage");
+}
+
 export function reorderItems<T>(items: T[], activeIndex: number, overIndex: number) {
   const next = [...items];
   const [moved] = next.splice(activeIndex, 1);
   next.splice(overIndex, 0, moved);
   return next;
-}
-
-export function getQuestionPreview(question: AssessmentQuestion) {
-  return stripHtml(question.questionText || "Untitled question");
 }
 
 function createOption(text: string): QuestionOption {
@@ -111,6 +118,20 @@ export function createQuestionByType(type: QuestionType, index: number): Assessm
   }
 }
 
+export function createPassage(index: number): AssessmentPassage {
+  return {
+    id: createId("passage"),
+    title: `Reading Passage ${index}`,
+    content: "<p>Add the passage paragraph here.</p>",
+    totalMarks: null,
+    language: "en",
+    source: "",
+    status: "PUBLISHED",
+    isPremium: false,
+    questions: [createQuestionByType("MCQ_SINGLE", 1)],
+  };
+}
+
 export function convertQuestionType(question: AssessmentQuestion, type: QuestionType): AssessmentQuestion {
   const next = createQuestionByType(type, 1);
   return {
@@ -133,7 +154,7 @@ export function convertQuestionType(question: AssessmentQuestion, type: Question
 }
 
 export function questionToPayload(question: AssessmentQuestion): CreateQuestionPayload {
-  const payload: CreateQuestionPayload = {
+  return {
     questionText: question.questionText,
     explanation: question.explanation || null,
     hint: question.hint || null,
@@ -143,6 +164,7 @@ export function questionToPayload(question: AssessmentQuestion): CreateQuestionP
     marks: question.marks,
     negativeMarks: question.negativeMarks,
     timeLimit: question.timeLimit,
+    options: "options" in question && question.options.length > 0 ? question.options : null,
     correctAnswer: question.correctAnswer,
     language: question.language,
     source: question.source || null,
@@ -150,12 +172,23 @@ export function questionToPayload(question: AssessmentQuestion): CreateQuestionP
     isPremium: question.isPremium,
     tags: question.tags.length > 0 ? question.tags : null,
   };
+}
 
-  if ("options" in question) {
-    payload.options = question.options.length > 0 ? question.options : null;
-  } else {
-    payload.options = null;
-  }
+export function passageToPayload(passage: AssessmentPassage): CreatePassagePayload {
+  return {
+    title: passage.title || undefined,
+    content: passage.content,
+    totalMarks: passage.totalMarks ?? undefined,
+    language: passage.language,
+    source: passage.source || undefined,
+    status: passage.status,
+    isPremium: passage.isPremium,
+  };
+}
 
-  return payload;
+export function getQuestionCount(items: AssessmentItem[]) {
+  return items.reduce((count, item) => {
+    if (item.kind === "QUESTION") return count + 1;
+    return count + item.passage.questions.length;
+  }, 0);
 }

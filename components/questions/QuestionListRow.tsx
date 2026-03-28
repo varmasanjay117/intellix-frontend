@@ -49,12 +49,20 @@ function fmtDate(iso: string) {
 
 interface QuestionListRowProps {
   question: Question;
+  onView?: (q: Question) => void;
   onDelete?: (q: Question) => void;
 }
 
-export function QuestionListRow({ question, onDelete }: QuestionListRowProps) {
+export function QuestionListRow({ question, onView, onDelete }: QuestionListRowProps) {
   const router = useRouter();
   const plain = stripHtml(question.questionText);
+  const levelNames = Array.from(
+    new Set(question.mappedTo?.map((mapping) => mapping.levelName).filter(Boolean) ?? []),
+  ) as string[];
+  const topicNames = Array.from(
+    new Set(question.mappedTo?.map((mapping) => mapping.topicName).filter(Boolean) ?? []),
+  ) as string[];
+  const mappingSummary = [levelNames[0], topicNames[0]].filter(Boolean).join(" • ");
 
   return (
     <div className="group flex items-center gap-3 rounded-xl border border-gray-100 bg-white px-4 py-3 shadow-sm hover:shadow-md transition-shadow">
@@ -67,7 +75,12 @@ export function QuestionListRow({ question, onDelete }: QuestionListRowProps) {
       {question.isPremium && <Crown className="size-3.5 shrink-0 text-yellow-500" />}
 
       {/* Question text */}
-      <p className="flex-1 min-w-0 line-clamp-1 text-sm text-gray-800">{plain}</p>
+      <div className="min-w-0 flex-1">
+        <p className="line-clamp-1 text-sm text-gray-800">{plain}</p>
+        {mappingSummary ? (
+          <p className="mt-0.5 line-clamp-1 text-xs text-slate-500">{mappingSummary}</p>
+        ) : null}
+      </div>
 
       {/* Difficulty */}
       <div className="flex shrink-0 items-center gap-1 text-xs text-gray-500">
@@ -90,12 +103,12 @@ export function QuestionListRow({ question, onDelete }: QuestionListRowProps) {
 
       {/* Actions */}
       <div className="flex shrink-0 items-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
-        <button type="button" className="rounded-md p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors">
+        <button type="button" onClick={() => onView?.(question)} className="rounded-md p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors">
           <Eye className="size-3.5" />
         </button>
         <button
           type="button"
-          onClick={() => router.push(`/questions/add-update-question?qId=${question.qId}`)}
+          onClick={() => router.push(`/questions/add-update-question?qId=${question.qId}&mode=update`)}
           className="rounded-md p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors"
         >
           <Pencil className="size-3.5" />

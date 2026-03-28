@@ -28,6 +28,7 @@ export type QuestionOption = {
 
 type BaseQuestion = {
   id: string;
+  serverId?: number;
   questionText: string;
   explanation: string;
   hint: string;
@@ -85,6 +86,28 @@ export type AssessmentQuestion =
   | ShortAnswerQuestion
   | IntegerQuestion;
 
+export type AssessmentPassage = {
+  id: string;
+  serverId?: number;
+  title: string;
+  content: string;
+  totalMarks: number | null;
+  language: string;
+  source: string;
+  status: QuestionStatus;
+  isPremium: boolean;
+  questions: AssessmentQuestion[];
+};
+
+export type AssessmentItem =
+  | { id: string; kind: "QUESTION"; question: AssessmentQuestion }
+  | { id: string; kind: "PASSAGE"; passage: AssessmentPassage };
+
+export type BuilderSelection =
+  | { kind: "QUESTION"; questionId: string }
+  | { kind: "PASSAGE"; passageId: string }
+  | { kind: "PASSAGE_QUESTION"; passageId: string; questionId: string };
+
 export type CreateQuestionPayload = {
   pId?: number | null;
   sequenceInPassage?: number | null;
@@ -102,6 +125,16 @@ export type CreateQuestionPayload = {
   tags?: string[] | null;
   language: string;
   source?: string | null;
+  status: QuestionStatus;
+  isPremium: boolean;
+};
+
+export type CreatePassagePayload = {
+  title?: string;
+  content: string;
+  totalMarks?: number;
+  language: string;
+  source?: string;
   status: QuestionStatus;
   isPremium: boolean;
 };
