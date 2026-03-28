@@ -13,11 +13,10 @@ interface AuthGuardProps {
 export function AuthGuard({ children }: AuthGuardProps) {
   const router = useRouter();
   const { isAuthenticated, setUser } = useAuthStore();
-  const [checking, setChecking] = useState(!isAuthenticated);
+  const [isRefreshing, setIsRefreshing] = useState(!isAuthenticated);
 
   useEffect(() => {
     if (isAuthenticated) {
-      setChecking(false);
       return;
     }
 
@@ -30,8 +29,10 @@ export function AuthGuard({ children }: AuthGuardProps) {
       .catch(() => {
         router.replace("/login");
       })
-      .finally(() => setChecking(false));
+      .finally(() => setIsRefreshing(false));
   }, [isAuthenticated, setUser, router]);
+
+  const checking = !isAuthenticated && isRefreshing;
 
   if (checking) {
     return (

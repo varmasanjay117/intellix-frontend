@@ -12,19 +12,36 @@ import {
   ArrowLeft01Icon,
   ArrowRight01Icon,
   LibraryIcon,
+  UserGroupIcon,
 } from "@hugeicons/core-free-icons";
 import { cn } from "@/lib/utils";
+import { useAuthStore } from "@/store/auth.store";
+import { useLogout } from "@/services/auth.service";
 
 const navItems = [
   { label: "Dashboard", href: "/dashboard", icon: DashboardSquare01Icon },
   { label: "Courses", href: "/courses", icon: BookOpen01Icon },
   { label: "Questions", href: "/questions", icon: LibraryIcon },
+  { label: "Users", href: "/users", icon: UserGroupIcon },
   { label: "Settings", href: "/settings", icon: Settings01Icon },
 ];
 
 export function Sidebar() {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
+  const user = useAuthStore((state) => state.user);
+  const logoutMutation = useLogout();
+
+  const displayName = user?.name || "User";
+  const displayRole = user?.roleName
+    ? user.roleName.charAt(0).toUpperCase() + user.roleName.slice(1)
+    : "Member";
+  const initials = displayName
+    .split(" ")
+    .map((part) => part[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
 
   const isActive = (href: string) => {
     if (href === "/dashboard") return pathname === "/dashboard";
@@ -111,7 +128,7 @@ export function Sidebar() {
           )}
         >
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-green-100 text-xs font-bold text-green-700">
-            AD
+            {initials || "U"}
           </div>
           <div
             className={cn(
@@ -119,16 +136,20 @@ export function Sidebar() {
               collapsed ? "w-0 opacity-0" : "flex-1 opacity-100"
             )}
           >
-            <p className="truncate text-sm font-semibold text-gray-900">Admin</p>
-            <p className="truncate text-xs text-gray-400">Administrator</p>
+            <p className="truncate text-sm font-semibold text-gray-900">{displayName}</p>
+            <p className="truncate text-xs text-gray-400">{displayRole}</p>
           </div>
         </div>
 
         <button
           title={collapsed ? "Log out" : undefined}
+          type="button"
+          onClick={() => logoutMutation.mutate()}
+          disabled={logoutMutation.isPending}
           className={cn(
             "mt-1 flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-xs text-gray-400 transition-colors hover:bg-red-50 hover:text-red-500",
-            collapsed && "justify-center"
+            collapsed && "justify-center",
+            logoutMutation.isPending && "pointer-events-none opacity-60"
           )}
         >
           <HugeiconsIcon icon={Logout} size={16} className="shrink-0" />
@@ -138,7 +159,7 @@ export function Sidebar() {
               collapsed ? "w-0 opacity-0" : "w-full opacity-100"
             )}
           >
-            Log out
+            {logoutMutation.isPending ? "Logging out..." : "Log out"}
           </span>
         </button>
       </div>

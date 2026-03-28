@@ -26,6 +26,23 @@ import { insertImageWithUpload } from "./upload-image";
 import type { MathEditState } from "./MathPopover";
 
 const ImageWithLoader = Image.extend({
+  addAttributes() {
+    return {
+      ...this.parent?.(),
+      width: {
+        default: null,
+        parseHTML: (element) => element.getAttribute("width"),
+        renderHTML: (attributes) =>
+          attributes.width ? { width: attributes.width } : {},
+      },
+      height: {
+        default: null,
+        parseHTML: (element) => element.getAttribute("height"),
+        renderHTML: (attributes) =>
+          attributes.height ? { height: attributes.height } : {},
+      },
+    };
+  },
   addNodeView() {
     return ReactNodeViewRenderer(ImageNodeView);
   },

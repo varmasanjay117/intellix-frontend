@@ -89,6 +89,7 @@
   border-radius: 6px;
   cursor: pointer;
   display: inline-block;
+  resize: none;
 }
 .rich-text-content .ProseMirror img.ProseMirror-selectednode {
   outline: 2px solid var(--primary);
