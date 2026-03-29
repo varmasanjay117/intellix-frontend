@@ -1,17 +1,17 @@
 "use client";
 
-import { QuestionCardShell } from "@/components/assessment-builder/question-card-shell";
-import { QuestionHeader } from "@/components/assessment-builder/question-header";
-import { QuestionSchemaSettings } from "@/components/assessment-builder/question-schema-settings";
-import { QuestionToolbar } from "@/components/assessment-builder/question-toolbar";
-import { FillBlankEditor } from "@/components/assessment-builder/question-types/fill-blank-editor";
-import { IntegerEditor } from "@/components/assessment-builder/question-types/integer-editor";
-import { McqMultipleEditor } from "@/components/assessment-builder/question-types/mcq-multiple-editor";
-import { McqSingleEditor } from "@/components/assessment-builder/question-types/mcq-single-editor";
-import { ShortAnswerEditor } from "@/components/assessment-builder/question-types/short-answer-editor";
-import { TrueFalseEditor } from "@/components/assessment-builder/question-types/true-false-editor";
-import { useAssessmentBuilderStore } from "@/components/assessment-builder/lib/store";
-import type { AssessmentQuestion } from "@/components/assessment-builder/lib/types";
+import { QuestionCardShell } from "@/components/question-builder/question-card-shell";
+import { QuestionHeader } from "@/components/question-builder/question-header";
+import { QuestionSchemaSettings } from "@/components/question-builder/question-schema-settings";
+import { QuestionToolbar } from "@/components/question-builder/question-toolbar";
+import { FillBlankEditor } from "@/components/question-builder/question-types/fill-blank-editor";
+import { IntegerEditor } from "@/components/question-builder/question-types/integer-editor";
+import { McqMultipleEditor } from "@/components/question-builder/question-types/mcq-multiple-editor";
+import { McqSingleEditor } from "@/components/question-builder/question-types/mcq-single-editor";
+import { ShortAnswerEditor } from "@/components/question-builder/question-types/short-answer-editor";
+import { TrueFalseEditor } from "@/components/question-builder/question-types/true-false-editor";
+import { useQuestionBuilderStore } from "@/store/question-builder.store";
+import type { AssessmentQuestion } from "@/types/question-builder.types";
 
 export function QuestionEditor({
   question,
@@ -22,9 +22,9 @@ export function QuestionEditor({
   passageId?: string;
   index?: number;
 }) {
-  const items = useAssessmentBuilderStore((state) => state.items);
-  const updateQuestion = useAssessmentBuilderStore((state) => state.updateQuestion);
-  const setQuestionType = useAssessmentBuilderStore((state) => state.setQuestionType);
+  const items = useQuestionBuilderStore((state) => state.items);
+  const updateQuestion = useQuestionBuilderStore((state) => state.updateQuestion);
+  const setQuestionType = useQuestionBuilderStore((state) => state.setQuestionType);
 
   const questionIndex =
     index ??

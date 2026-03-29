@@ -5,9 +5,9 @@ import { CSS } from "@dnd-kit/utilities";
 import { GripVertical, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { QUESTION_TYPE_LABELS, QUESTION_TYPE_TONES } from "@/components/assessment-builder/lib/constants";
-import type { AssessmentQuestion } from "@/components/assessment-builder/lib/types";
-import { getQuestionPreview } from "@/components/assessment-builder/lib/utils";
+import { QUESTION_TYPE_LABELS, QUESTION_TYPE_TONES } from "@/components/question-builder/lib/constants";
+import type { AssessmentQuestion } from "@/types/question-builder.types";
+import { getQuestionPreview } from "@/components/question-builder/lib/utils";
 import { cn } from "@/lib/utils";
 
 export function QuestionListItem({

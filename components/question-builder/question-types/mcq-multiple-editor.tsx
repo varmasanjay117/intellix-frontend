@@ -1,12 +1,12 @@
 import type { DragEndEvent } from "@dnd-kit/core";
 import { Plus } from "lucide-react";
-import { QuestionFooterSettings } from "@/components/assessment-builder/question-footer-settings";
-import { PointsTimeRow } from "@/components/assessment-builder/shared/points-time-row";
-import { SectionLabel } from "@/components/assessment-builder/shared/section-label";
-import { SortableChoiceItem } from "@/components/assessment-builder/shared/sortable-choice-item";
-import { SortableList } from "@/components/assessment-builder/shared/sortable-list";
-import type { McqMultipleQuestion } from "@/components/assessment-builder/lib/types";
-import { createId, reorderItems } from "@/components/assessment-builder/lib/utils";
+import { QuestionFooterSettings } from "@/components/question-builder/question-footer-settings";
+import { PointsTimeRow } from "@/components/question-builder/shared/points-time-row";
+import { SectionLabel } from "@/components/question-builder/shared/section-label";
+import { SortableChoiceItem } from "@/components/question-builder/shared/sortable-choice-item";
+import { SortableList } from "@/components/question-builder/shared/sortable-list";
+import type { McqMultipleQuestion } from "@/types/question-builder.types";
+import { createId, reorderItems } from "@/components/question-builder/lib/utils";
 import { Button } from "@/components/ui/button";
 
 export function McqMultipleEditor({

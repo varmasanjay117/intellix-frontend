@@ -1,11 +1,11 @@
 import { GripVertical } from "lucide-react";
-import { QuestionTypeSelector } from "@/components/assessment-builder/question-type-selector";
+import { QuestionTypeSelector } from "@/components/question-builder/question-type-selector";
 import type {
   BloomsLevel,
   DifficultyLevel,
   QuestionStatus,
   QuestionType,
-} from "@/components/assessment-builder/lib/types";
+} from "@/types/question-builder.types";
 import {
   Select,
   SelectContent,

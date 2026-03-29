@@ -1,4 +1,4 @@
-import type { QuestionType } from "@/components/assessment-builder/lib/types";
+import type { QuestionType } from "@/types/question-builder.types";
 
 export const QUESTION_TYPE_OPTIONS: Array<{ value: QuestionType; label: string; shortLabel: string }> = [
   { value: "MCQ_SINGLE", label: "Single Select MCQ", shortLabel: "Single MCQ" },

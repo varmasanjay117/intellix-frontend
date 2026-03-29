@@ -1,9 +1,9 @@
 "use client";
 
 import { Plus } from "lucide-react";
-import { QuestionCardShell } from "@/components/assessment-builder/question-card-shell";
-import { SectionLabel } from "@/components/assessment-builder/shared/section-label";
-import type { AssessmentPassage } from "@/components/assessment-builder/lib/types";
+import { QuestionCardShell } from "@/components/question-builder/question-card-shell";
+import { SectionLabel } from "@/components/question-builder/shared/section-label";
+import type { AssessmentPassage } from "@/types/question-builder.types";
 import { RichTextEditor } from "@/components/shared/RichTextEditor";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";

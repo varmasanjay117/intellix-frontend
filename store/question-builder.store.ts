@@ -1,21 +1,21 @@
 "use client";
 
 import { create } from "zustand";
-import { mockItems } from "@/components/assessment-builder/data/mock-questions";
+import { mockItems } from "@/components/question-builder/data/mock-questions";
 import type {
   AssessmentItem,
   AssessmentPassage,
   AssessmentQuestion,
   BuilderSelection,
   QuestionType,
-} from "@/components/assessment-builder/lib/types";
+} from "@/types/question-builder.types";
 import {
   convertQuestionType,
   createPassage,
   createQuestionByType,
-} from "@/components/assessment-builder/lib/utils";
+} from "@/components/question-builder/lib/utils";
 
-type AssessmentBuilderState = {
+type QuestionBuilderState = {
   items: AssessmentItem[];
   selected: BuilderSelection | null;
   replaceBuilderState: (items: AssessmentItem[], selected?: BuilderSelection | null) => void;
@@ -47,7 +47,7 @@ function getInitialSelection(items: AssessmentItem[]): BuilderSelection | null {
   return { kind: "PASSAGE", passageId: firstItem.passage.id };
 }
 
-export const useAssessmentBuilderStore = create<AssessmentBuilderState>((set) => ({
+export const useQuestionBuilderStore = create<QuestionBuilderState>((set) => ({
   items: mockItems,
   selected: getInitialSelection(mockItems),
   replaceBuilderState: (items, selected) =>

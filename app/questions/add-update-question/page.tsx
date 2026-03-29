@@ -1,10 +1,15 @@
-import { AssessmentBuilder } from "@/components/assessment-builder/assessment-builder";
-import { AuthGuard } from "@/components/shared/AuthGuard";
+import { Suspense } from "react";
 
+import { AuthGuard } from "@/components/shared/AuthGuard";
+import { QuestionEditorPage } from "@/components/questions/QuestionEditorPage";
+
+// useSearchParams() inside QuestionEditorPage requires a Suspense boundary.
 export default function AddUpdateQuestionPage() {
   return (
     <AuthGuard>
-      <AssessmentBuilder />
+      <Suspense>
+        <QuestionEditorPage />
+      </Suspense>
     </AuthGuard>
   );
 }

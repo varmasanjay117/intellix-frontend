@@ -12,7 +12,7 @@ import type {
   QuestionType,
   ShortAnswerQuestion,
   TrueFalseQuestion,
-} from "@/components/assessment-builder/lib/types";
+} from "@/types/question-builder.types";
 import { stripHtml } from "@/lib/strip-html";
 
 let idCounter = 0;

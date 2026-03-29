@@ -8,8 +8,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { QUESTION_TYPE_OPTIONS } from "@/components/assessment-builder/lib/constants";
-import type { QuestionType } from "@/components/assessment-builder/lib/types";
+import { QUESTION_TYPE_OPTIONS } from "@/components/question-builder/lib/constants";
+import type { QuestionType } from "@/types/question-builder.types";
 
 export function QuestionTypeSelector({
   value,

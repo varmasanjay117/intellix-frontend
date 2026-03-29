@@ -1,8 +1,8 @@
 import type {
   AssessmentItem,
   McqSingleQuestion,
-} from "@/components/assessment-builder/lib/types";
-import { createPassage, createQuestionByType } from "@/components/assessment-builder/lib/utils";
+} from "@/types/question-builder.types";
+import { createPassage, createQuestionByType } from "@/components/question-builder/lib/utils";
 
 const standaloneQuestion = createQuestionByType("MCQ_SINGLE", 1) as McqSingleQuestion;
 standaloneQuestion.questionText =

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { ChevronDown, ChevronUp } from "lucide-react";
 import { RichTextEditor } from "@/components/shared/RichTextEditor";
-import type { AssessmentQuestion } from "@/components/assessment-builder/lib/types";
+import type { AssessmentQuestion } from "@/types/question-builder.types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";

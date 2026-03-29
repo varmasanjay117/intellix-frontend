@@ -1,4 +1,4 @@
-import { SectionLabel } from "@/components/assessment-builder/shared/section-label";
+import { SectionLabel } from "@/components/question-builder/shared/section-label";
 import { RichTextEditor } from "@/components/shared/RichTextEditor";
 
 export function QuestionHeader({

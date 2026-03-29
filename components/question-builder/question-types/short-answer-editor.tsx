@@ -1,8 +1,8 @@
 import { Textarea } from "@/components/ui/textarea";
-import { QuestionFooterSettings } from "@/components/assessment-builder/question-footer-settings";
-import { PointsTimeRow } from "@/components/assessment-builder/shared/points-time-row";
-import { SectionLabel } from "@/components/assessment-builder/shared/section-label";
-import type { ShortAnswerQuestion } from "@/components/assessment-builder/lib/types";
+import { QuestionFooterSettings } from "@/components/question-builder/question-footer-settings";
+import { PointsTimeRow } from "@/components/question-builder/shared/points-time-row";
+import { SectionLabel } from "@/components/question-builder/shared/section-label";
+import type { ShortAnswerQuestion } from "@/types/question-builder.types";
 
 export function ShortAnswerEditor({
   question,

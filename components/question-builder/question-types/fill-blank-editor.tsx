@@ -1,9 +1,9 @@
 import { Plus } from "lucide-react";
-import { QuestionFooterSettings } from "@/components/assessment-builder/question-footer-settings";
-import { PointsTimeRow } from "@/components/assessment-builder/shared/points-time-row";
-import { SectionLabel } from "@/components/assessment-builder/shared/section-label";
-import type { FillBlankQuestion } from "@/components/assessment-builder/lib/types";
-import { createId } from "@/components/assessment-builder/lib/utils";
+import { QuestionFooterSettings } from "@/components/question-builder/question-footer-settings";
+import { PointsTimeRow } from "@/components/question-builder/shared/points-time-row";
+import { SectionLabel } from "@/components/question-builder/shared/section-label";
+import type { FillBlankQuestion } from "@/types/question-builder.types";
+import { createId } from "@/components/question-builder/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
