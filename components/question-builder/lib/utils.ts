@@ -37,8 +37,26 @@ export function reorderItems<T>(items: T[], activeIndex: number, overIndex: numb
   return next;
 }
 
-function createOption(text: string): QuestionOption {
-  return { id: createId("option"), text };
+export function getNextOptionId(options: QuestionOption[]) {
+  const maxId = options.reduce((max, option) => {
+    const value = Number(option.id)
+    return Number.isFinite(value) ? Math.max(max, value) : max
+  }, 0)
+
+  return String(maxId + 1)
+}
+
+function normalizeOptions(
+  options: QuestionOption[]
+): { options: QuestionOption[]; idMap: Map<string, string> } {
+  const idMap = new Map<string, string>()
+  const normalized = options.map((option, index) => {
+    const nextId = String(index + 1)
+    idMap.set(String(option.id), nextId)
+    return { id: nextId, text: option.text }
+  })
+
+  return { options: normalized, idMap }
 }
 
 function createBaseQuestion(type: QuestionType, index: number) {
@@ -70,10 +88,10 @@ export function createQuestionByType(type: QuestionType, index: number): Assessm
         ...base,
         type,
         options: [
-          createOption("Option A"),
-          createOption("Option B"),
-          createOption("Option C"),
-          createOption("Option D"),
+          { id: "1", text: "Option A" },
+          { id: "2", text: "Option B" },
+          { id: "3", text: "Option C" },
+          { id: "4", text: "Option D" },
         ],
         correctAnswer: "",
       } satisfies McqSingleQuestion;
@@ -82,10 +100,10 @@ export function createQuestionByType(type: QuestionType, index: number): Assessm
         ...base,
         type,
         options: [
-          createOption("Option A"),
-          createOption("Option B"),
-          createOption("Option C"),
-          createOption("Option D"),
+          { id: "1", text: "Option A" },
+          { id: "2", text: "Option B" },
+          { id: "3", text: "Option C" },
+          { id: "4", text: "Option D" },
         ],
         correctAnswer: [],
       } satisfies McqMultipleQuestion;
@@ -154,6 +172,12 @@ export function convertQuestionType(question: AssessmentQuestion, type: Question
 }
 
 export function questionToPayload(question: AssessmentQuestion): CreateQuestionPayload {
+  const rawOptions = "options" in question && question.options.length > 0 ? question.options : null
+  const normalized = rawOptions ? normalizeOptions(rawOptions) : null
+  const normalizedCorrectAnswer = Array.isArray(question.correctAnswer)
+    ? question.correctAnswer.map((answer) => normalized?.idMap.get(String(answer)) ?? String(answer))
+    : normalized?.idMap.get(String(question.correctAnswer)) ?? String(question.correctAnswer)
+
   return {
     questionText: question.questionText,
     explanation: question.explanation || null,
@@ -164,8 +188,8 @@ export function questionToPayload(question: AssessmentQuestion): CreateQuestionP
     marks: question.marks,
     negativeMarks: question.negativeMarks,
     timeLimit: question.timeLimit,
-    options: "options" in question && question.options.length > 0 ? question.options : null,
-    correctAnswer: question.correctAnswer,
+    options: normalized?.options ?? null,
+    correctAnswer: normalizedCorrectAnswer,
     language: question.language,
     source: question.source || null,
     status: question.status,

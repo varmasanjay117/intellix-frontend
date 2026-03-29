@@ -6,7 +6,7 @@ import { SectionLabel } from "@/components/question-builder/shared/section-label
 import { SortableChoiceItem } from "@/components/question-builder/shared/sortable-choice-item";
 import { SortableList } from "@/components/question-builder/shared/sortable-list";
 import type { McqSingleQuestion } from "@/types/question-builder.types";
-import { createId, reorderItems } from "@/components/question-builder/lib/utils";
+import { getNextOptionId, reorderItems } from "@/components/question-builder/lib/utils";
 import { Button } from "@/components/ui/button";
 
 export function McqSingleEditor({
@@ -75,7 +75,7 @@ export function McqSingleEditor({
           onClick={() =>
             onChange({
               ...question,
-              options: [...question.options, { id: createId("option"), text: "" }],
+              options: [...question.options, { id: getNextOptionId(question.options), text: "" }],
             })
           }
         >

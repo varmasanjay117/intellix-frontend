@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { startTransition, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { toast } from "sonner";
 
@@ -28,6 +28,11 @@ import type { Passage, Question } from "@/types/question.types";
 // ─── API → builder model adapters ────────────────────────────────────────────
 
 function questionFromApi(q: Question): AssessmentQuestion {
+  const normalizedOptions = (q.options ?? []).map((o, index) => ({
+    id: String(o.id ?? index + 1),
+    text: o.text,
+  }));
+
   const base = {
     id: `question-${q.qId}`,
     serverId: q.qId,
@@ -52,15 +57,20 @@ function questionFromApi(q: Question): AssessmentQuestion {
       return {
         ...base,
         type: "MCQ_SINGLE",
-        options: (q.options ?? []).map((o) => ({ id: o.id, text: o.text })),
-        correctAnswer: typeof q.correctAnswer === "string" ? q.correctAnswer : "",
+        options: normalizedOptions,
+        correctAnswer:
+          q.correctAnswer !== null && q.correctAnswer !== undefined
+            ? String(q.correctAnswer)
+            : "",
       };
     case "MCQ_MULTIPLE":
       return {
         ...base,
         type: "MCQ_MULTIPLE",
-        options: (q.options ?? []).map((o) => ({ id: o.id, text: o.text })),
-        correctAnswer: Array.isArray(q.correctAnswer) ? q.correctAnswer : [],
+        options: normalizedOptions,
+        correctAnswer: Array.isArray(q.correctAnswer)
+          ? q.correctAnswer.map((answer) => String(answer))
+          : [],
       };
     case "TRUE_FALSE":
       return {
@@ -73,23 +83,29 @@ function questionFromApi(q: Question): AssessmentQuestion {
         ...base,
         type: "FILL_BLANK",
         correctAnswer: Array.isArray(q.correctAnswer)
-          ? q.correctAnswer
+          ? q.correctAnswer.map((answer) => String(answer))
           : q.correctAnswer
-            ? [q.correctAnswer]
+            ? [String(q.correctAnswer)]
             : [],
-        options: (q.options ?? []).map((o) => ({ id: o.id, text: o.text })),
+        options: normalizedOptions,
       };
     case "SHORT_ANSWER":
       return {
         ...base,
         type: "SHORT_ANSWER",
-        correctAnswer: typeof q.correctAnswer === "string" ? q.correctAnswer : "",
+        correctAnswer:
+          q.correctAnswer !== null && q.correctAnswer !== undefined
+            ? String(q.correctAnswer)
+            : "",
       };
     case "INTEGER":
       return {
         ...base,
         type: "INTEGER",
-        correctAnswer: typeof q.correctAnswer === "string" ? q.correctAnswer : "",
+        correctAnswer:
+          q.correctAnswer !== null && q.correctAnswer !== undefined
+            ? String(q.correctAnswer)
+            : "",
       };
     default:
       return createQuestionByType("MCQ_SINGLE", 1);
@@ -221,14 +237,18 @@ export function QuestionEditorPage() {
           [{ id: passage.id, kind: "PASSAGE", passage }],
           { kind: "PASSAGE_QUESTION", passageId: passage.id, questionId: `question-${qId}` },
         );
-        setMapping(resolvePrimaryMapping(passageQuery.data));
+        startTransition(() => {
+          setMapping(resolvePrimaryMapping(passageQuery.data));
+        });
       } else if (!questionQuery.data.pId) {
         const question = questionFromApi(questionQuery.data);
         replaceBuilderState(
           [{ id: question.id, kind: "QUESTION", question }],
           { kind: "QUESTION", questionId: question.id },
         );
-        setMapping(resolvePrimaryMapping(questionQuery.data));
+        startTransition(() => {
+          setMapping(resolvePrimaryMapping(questionQuery.data));
+        });
       }
       initializedRef.current = true;
       return;
@@ -252,7 +272,9 @@ export function QuestionEditorPage() {
         );
       }
 
-      setMapping(resolvePrimaryMapping(passageQuery.data));
+      startTransition(() => {
+        setMapping(resolvePrimaryMapping(passageQuery.data));
+      });
       initializedRef.current = true;
       return;
     }

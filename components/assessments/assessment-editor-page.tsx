@@ -2,31 +2,25 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { ChevronLeft } from "lucide-react";
 import { toast } from "sonner";
 
-import { PassageEditor } from "@/components/question-builder/passage-editor";
-import { QuestionEditor } from "@/components/question-builder/question-editor";
-import { useQuestionBuilderStore } from "@/store/question-builder.store";
-import type {
-  AssessmentItem,
-  AssessmentPassage,
-  AssessmentQuestion,
-} from "@/types/question-builder.types";
-import {
-  createQuestionByType,
-  passageToPayload,
-  questionToPayload,
-} from "@/components/question-builder/lib/utils";
 import { questionApi } from "@/api/question.api";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { AssessmentPassageEditor } from "@/components/assessments/AssessmentPassageEditor";
+import { AssessmentQuestionEditor } from "@/components/assessments/AssessmentQuestionEditor";
+import { useAssessmentEditorStore } from "@/components/assessments/builder/store";
+import type {
+  AssessmentBuilderItem,
+  AssessmentBuilderPassage,
+  AssessmentBuilderQuestion,
+} from "@/components/assessments/builder/types";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+  createAssessmentQuestion,
+  getAssessmentQuestionCount,
+  getAssessmentTotalMarks,
+} from "@/components/assessments/builder/utils";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
   Dialog,
   DialogContent,
@@ -35,7 +29,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   useGetAllPassages,
@@ -57,22 +58,12 @@ import type {
 } from "@/types/question.types";
 import type { SaveFullTestInput, TestStatus } from "@/types/test.types";
 
-import StepHeader from "./StepHeader";
-import { SetupStep } from "./SetupStep";
 import { BuilderStep } from "./BuilderStep";
 import { PublishStep } from "./PublishStep";
-import type { SectionForm, SetupErrors, SetupForm, StepId } from "./types";
+import type { SectionForm, SetupForm } from "./types";
 import { defaultSection, defaultSetup } from "./types";
 
 // ─── constants ────────────────────────────────────────────────────────────────
-
-const stepOrder: StepId[] = ["setup", "builder", "publish"];
-
-const stepMeta: Record<StepId, { index: number }> = {
-  setup: { index: 1 },
-  builder: { index: 2 },
-  publish: { index: 3 },
-};
 
 const defaultFilters: QuestionBankFilters = {
   mode: "QUESTIONS",
@@ -100,27 +91,28 @@ const defaultFilters: QuestionBankFilters = {
 // ─── helpers ──────────────────────────────────────────────────────────────────
 
 function stripHtmlContent(value: string) {
-  return value.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+  return value
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
-function questionFromApi(question: Question): AssessmentQuestion {
+function normalizeRichText(value?: string | null, fallback = "") {
+  if (!value) return fallback;
+  const trimmed = value.trim();
+  if (!trimmed) return fallback;
+  return /<[^>]+>/.test(trimmed) ? trimmed : `<p>${trimmed}</p>`;
+}
+
+function questionFromApi(question: Question): AssessmentBuilderQuestion {
   const base = {
     id: `question-${question.qId}`,
     serverId: question.qId,
-    questionText: question.questionText,
-    explanation: question.explanation ?? "",
-    hint: question.hint ?? "",
-    type: question.type as AssessmentQuestion["type"],
+    questionText: normalizeRichText(question.questionText, ""),
+    explanation: normalizeRichText(question.explanation, ""),
+    type: question.type as AssessmentBuilderQuestion["type"],
     difficulty: question.difficulty,
-    bloomsLevel: question.bloomsLevel ?? null,
     marks: question.marks,
-    negativeMarks: question.negativeMarks,
-    timeLimit: question.timeLimit ?? null,
-    tags: question.tags ?? [],
-    language: question.language ?? "en",
-    source: question.source ?? "",
-    status: question.status,
-    isPremium: question.isPremium,
   } as const;
 
   switch (question.type) {
@@ -128,15 +120,26 @@ function questionFromApi(question: Question): AssessmentQuestion {
       return {
         ...base,
         type: "MCQ_SINGLE",
-        options: (question.options ?? []).map((o) => ({ id: o.id, text: o.text })),
-        correctAnswer: typeof question.correctAnswer === "string" ? question.correctAnswer : "",
+        options: (question.options ?? []).map((o) => ({
+          id: o.id,
+          text: normalizeRichText(o.text, ""),
+        })),
+        correctAnswer:
+          typeof question.correctAnswer === "string"
+            ? question.correctAnswer
+            : "",
       };
     case "MCQ_MULTIPLE":
       return {
         ...base,
         type: "MCQ_MULTIPLE",
-        options: (question.options ?? []).map((o) => ({ id: o.id, text: o.text })),
-        correctAnswer: Array.isArray(question.correctAnswer) ? question.correctAnswer : [],
+        options: (question.options ?? []).map((o) => ({
+          id: o.id,
+          text: normalizeRichText(o.text, ""),
+        })),
+        correctAnswer: Array.isArray(question.correctAnswer)
+          ? question.correctAnswer
+          : [],
       };
     case "TRUE_FALSE":
       return {
@@ -153,59 +156,44 @@ function questionFromApi(question: Question): AssessmentQuestion {
           : question.correctAnswer
             ? [question.correctAnswer]
             : [],
-        options: (question.options ?? []).map((o) => ({ id: o.id, text: o.text })),
       };
     case "SHORT_ANSWER":
       return {
         ...base,
         type: "SHORT_ANSWER",
-        correctAnswer: typeof question.correctAnswer === "string" ? question.correctAnswer : "",
+        correctAnswer:
+          typeof question.correctAnswer === "string"
+            ? question.correctAnswer
+            : "",
       };
     case "INTEGER":
       return {
         ...base,
         type: "INTEGER",
-        correctAnswer: typeof question.correctAnswer === "string" ? question.correctAnswer : "",
+        correctAnswer:
+          typeof question.correctAnswer === "string"
+            ? question.correctAnswer
+            : "",
       };
     default:
-      return createQuestionByType("MCQ_SINGLE", 1);
+      return createAssessmentQuestion("MCQ_SINGLE", 1);
   }
 }
 
-function passageFromApi(passage: Passage): AssessmentPassage {
+function passageFromApi(passage: Passage): AssessmentBuilderPassage {
   return {
     id: `passage-${passage.pId}`,
     serverId: passage.pId,
     title: passage.title ?? "",
-    content: passage.content,
-    totalMarks: passage.totalMarks ?? null,
-    language: passage.language,
-    source: passage.source ?? "",
-    status: passage.status,
-    isPremium: passage.isPremium,
+    content: normalizeRichText(passage.content, ""),
     questions: (passage.questions ?? []).map(questionFromApi),
   };
 }
 
-function getQuestionCount(items: AssessmentItem[]) {
-  return items.reduce((count, item) => {
-    if (item.kind === "QUESTION") return count + 1;
-    return count + item.passage.questions.length;
-  }, 0);
-}
-
-function getTotalMarks(items: AssessmentItem[]) {
-  return items.reduce((total, item) => {
-    if (item.kind === "QUESTION") return total + item.question.marks;
-    return (
-      total +
-      (item.passage.totalMarks ??
-        item.passage.questions.reduce((sum, q) => sum + q.marks, 0))
-    );
-  }, 0);
-}
-
-function validateQuestion(question: AssessmentQuestion, indexLabel: string) {
+function validateQuestion(
+  question: AssessmentBuilderQuestion,
+  indexLabel: string,
+) {
   if (!stripHtmlContent(question.questionText))
     return `${indexLabel}: question text is required.`;
   if (!stripHtmlContent(question.explanation))
@@ -213,34 +201,47 @@ function validateQuestion(question: AssessmentQuestion, indexLabel: string) {
 
   switch (question.type) {
     case "MCQ_SINGLE": {
-      const filled = question.options.filter((o) => o.text.trim());
-      if (filled.length < 2) return `${indexLabel}: single MCQ needs at least 2 options.`;
-      if (!question.correctAnswer) return `${indexLabel}: select one correct option.`;
+      const filled = question.options.filter((o) => stripHtmlContent(o.text));
+      if (filled.length < 2)
+        return `${indexLabel}: single MCQ needs at least 2 options.`;
+      if (!question.correctAnswer)
+        return `${indexLabel}: select one correct option.`;
       return null;
     }
     case "MCQ_MULTIPLE": {
-      const filled = question.options.filter((o) => o.text.trim());
-      if (filled.length < 2) return `${indexLabel}: multiple MCQ needs at least 2 options.`;
-      if (question.correctAnswer.length < 2) return `${indexLabel}: select at least 2 correct options.`;
+      const filled = question.options.filter((o) => stripHtmlContent(o.text));
+      if (filled.length < 2)
+        return `${indexLabel}: multiple MCQ needs at least 2 options.`;
+      if (question.correctAnswer.length < 2)
+        return `${indexLabel}: select at least 2 correct options.`;
       return null;
     }
     case "TRUE_FALSE":
-      return question.correctAnswer ? null : `${indexLabel}: true/false needs a correct answer.`;
+      return question.correctAnswer
+        ? null
+        : `${indexLabel}: true/false needs a correct answer.`;
     case "FILL_BLANK":
       return question.correctAnswer.some((a) => a.trim())
         ? null
         : `${indexLabel}: fill blank needs at least one answer.`;
     case "SHORT_ANSWER":
     case "INTEGER":
-      return question.correctAnswer.trim() ? null : `${indexLabel}: answer is required.`;
+      return question.correctAnswer.trim()
+        ? null
+        : `${indexLabel}: answer is required.`;
   }
 }
 
-function validatePassage(passage: AssessmentPassage, index: number) {
-  if (!stripHtmlContent(passage.content)) return `Passage ${index + 1}: content is required.`;
-  if (!passage.questions.length) return `Passage ${index + 1}: add at least one child question.`;
+function validatePassage(passage: AssessmentBuilderPassage, index: number) {
+  if (!stripHtmlContent(passage.content))
+    return `Passage ${index + 1}: content is required.`;
+  if (!passage.questions.length)
+    return `Passage ${index + 1}: add at least one child question.`;
   for (const [qi, question] of passage.questions.entries()) {
-    const error = validateQuestion(question, `Passage ${index + 1} Question ${qi + 1}`);
+    const error = validateQuestion(
+      question,
+      `Passage ${index + 1} Question ${qi + 1}`,
+    );
     if (error) return error;
   }
   return null;
@@ -248,8 +249,8 @@ function validatePassage(passage: AssessmentPassage, index: number) {
 
 function getErrorMessage(error: unknown, fallback: string) {
   return (
-    (error as { response?: { data?: { message?: string } } })?.response?.data?.message ??
-    (error instanceof Error ? error.message : fallback)
+    (error as { response?: { data?: { message?: string } } })?.response?.data
+      ?.message ?? (error instanceof Error ? error.message : fallback)
   );
 }
 
@@ -259,6 +260,44 @@ function buildMaps(cId: number | null, lId: number | null, tId: number | null) {
   if (lId) maps.push({ targetType: "LEVEL", lId });
   if (tId) maps.push({ targetType: "TOPIC", tId });
   return maps;
+}
+
+function toQuestionPayload(question: AssessmentBuilderQuestion) {
+  return {
+    questionText: question.questionText,
+    explanation: question.explanation || null,
+    hint: null,
+    type: question.type,
+    difficulty: question.difficulty,
+    bloomsLevel: null,
+    marks: question.marks,
+    negativeMarks: 0,
+    timeLimit: null,
+    options:
+      "options" in question
+        ? question.options.filter((option) => stripHtmlContent(option.text))
+        : null,
+    correctAnswer: question.correctAnswer,
+    language: "en",
+    source: null,
+    status: "PUBLISHED" as const,
+    isPremium: false,
+    tags: null,
+  };
+}
+
+function toPassagePayload(passage: AssessmentBuilderPassage) {
+  return {
+    title: passage.title || undefined,
+    content: passage.content,
+    totalMarks:
+      passage.questions.reduce((sum, question) => sum + question.marks, 0) ||
+      undefined,
+    language: "en",
+    source: undefined,
+    status: "PUBLISHED" as const,
+    isPremium: false,
+  };
 }
 
 function toInputDateTime(value?: string | null) {
@@ -273,20 +312,6 @@ function toIsoDateTime(value: string) {
   return new Date(value).toISOString();
 }
 
-function validateSetupFields(setup: SetupForm): SetupErrors {
-  const errors: SetupErrors = {};
-  if (!setup.title.trim()) errors.title = "Assessment title is required.";
-  if (!setup.duration || setup.duration < 1) errors.duration = "Duration must be at least 1 minute.";
-  if (!setup.language.trim()) errors.language = "Language is required.";
-  if (!stripHtmlContent(setup.instructions)) errors.instructions = "Instructions are required.";
-  if (setup.totalMarks == null || setup.totalMarks < 1) errors.totalMarks = "Total marks must be at least 1.";
-  if (!setup.maxAttempts || setup.maxAttempts < 1) errors.maxAttempts = "Max attempts must be at least 1.";
-  if (setup.videoUrl.trim()) {
-    try { new URL(setup.videoUrl); } catch { errors.videoUrl = "Enter a valid video URL."; }
-  }
-  return errors;
-}
-
 // ─── QuestionBankDialog ───────────────────────────────────────────────────────
 
 function QuestionBankDialog({
@@ -297,8 +322,8 @@ function QuestionBankDialog({
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onAddQuestion: (question: AssessmentQuestion) => void;
-  onAddPassage: (passage: AssessmentPassage) => void;
+  onAddQuestion: (question: AssessmentBuilderQuestion) => void;
+  onAddPassage: (passage: AssessmentBuilderPassage) => void;
 }) {
   const [tab, setTab] = useState<"QUESTIONS" | "PASSAGES">("QUESTIONS");
   const [search, setSearch] = useState("");
@@ -316,11 +341,15 @@ function QuestionBankDialog({
         <DialogHeader>
           <DialogTitle>Add from question bank</DialogTitle>
           <DialogDescription>
-            Pick standalone questions or full passages and add them into this assessment.
+            Pick standalone questions or full passages and add them into this
+            assessment.
           </DialogDescription>
         </DialogHeader>
         <div className="flex flex-col gap-4">
-          <Tabs value={tab} onValueChange={(v) => setTab(v as "QUESTIONS" | "PASSAGES")}>
+          <Tabs
+            value={tab}
+            onValueChange={(v) => setTab(v as "QUESTIONS" | "PASSAGES")}
+          >
             <TabsList>
               <TabsTrigger value="QUESTIONS">Questions</TabsTrigger>
               <TabsTrigger value="PASSAGES">Passages</TabsTrigger>
@@ -336,18 +365,25 @@ function QuestionBankDialog({
               ? (questionsQuery.data?.data ?? []).map((question) => (
                   <Card key={question.qId}>
                     <CardHeader>
-                      <Badge variant="secondary" className="w-fit">{question.type}</Badge>
+                      <Badge variant="secondary" className="w-fit">
+                        {question.type}
+                      </Badge>
                       <CardTitle className="text-base">
-                        {stripHtmlContent(question.questionText) || "Untitled question"}
+                        {stripHtmlContent(question.questionText) ||
+                          "Untitled question"}
                       </CardTitle>
                       <CardDescription>
-                        {question.difficulty} • {question.marks} mark{question.marks !== 1 ? "s" : ""}
+                        {question.difficulty} • {question.marks} mark
+                        {question.marks !== 1 ? "s" : ""}
                       </CardDescription>
                     </CardHeader>
                     <CardContent className="flex justify-end">
                       <Button
                         size="sm"
-                        onClick={() => { onAddQuestion(questionFromApi(question)); onOpenChange(false); }}
+                        onClick={() => {
+                          onAddQuestion(questionFromApi(question));
+                          onOpenChange(false);
+                        }}
                       >
                         Add
                       </Button>
@@ -357,19 +393,26 @@ function QuestionBankDialog({
               : (passagesQuery.data?.data ?? []).map((passage) => (
                   <Card key={passage.pId}>
                     <CardHeader>
-                      <Badge variant="secondary" className="w-fit">Passage</Badge>
+                      <Badge variant="secondary" className="w-fit">
+                        Passage
+                      </Badge>
                       <CardTitle className="text-base">
-                        {passage.title || stripHtmlContent(passage.content) || "Untitled passage"}
+                        {passage.title ||
+                          stripHtmlContent(passage.content) ||
+                          "Untitled passage"}
                       </CardTitle>
                       <CardDescription>
-                        {passage.childCount ?? 0} question{(passage.childCount ?? 0) !== 1 ? "s" : ""}
+                        {passage.childCount ?? 0} question
+                        {(passage.childCount ?? 0) !== 1 ? "s" : ""}
                       </CardDescription>
                     </CardHeader>
                     <CardContent className="flex justify-end">
                       <Button
                         size="sm"
                         onClick={async () => {
-                          const res = await questionApi.getPassageById(passage.pId);
+                          const res = await questionApi.getPassageById(
+                            passage.pId,
+                          );
                           onAddPassage(passageFromApi(res.data.data));
                           onOpenChange(false);
                         }}
@@ -382,7 +425,9 @@ function QuestionBankDialog({
           </div>
         </div>
         <DialogFooter>
-          <Button variant="ghost" onClick={() => onOpenChange(false)}>Close</Button>
+          <Button variant="ghost" onClick={() => onOpenChange(false)}>
+            Close
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -397,9 +442,8 @@ export function AssessmentEditorPage() {
   const mode = searchParams.get("mode") ?? "create";
   const testId = Number(searchParams.get("testId") ?? 0);
 
-  const [step, setStep] = useState<StepId>("setup");
+  const [view, setView] = useState<"builder" | "publish">("builder");
   const [setup, setSetup] = useState<SetupForm>(defaultSetup);
-  const [setupErrors, setSetupErrors] = useState<SetupErrors>({});
   const [section, setSection] = useState<SectionForm>(defaultSection);
   const [cId, setCId] = useState<number | null>(null);
   const [lId, setLId] = useState<number | null>(null);
@@ -407,14 +451,11 @@ export function AssessmentEditorPage() {
   const [questionBankOpen, setQuestionBankOpen] = useState(false);
   const [initialized, setInitialized] = useState(false);
 
-  const items = useQuestionBuilderStore((s) => s.items);
-  const selected = useQuestionBuilderStore((s) => s.selected);
-  const addQuestion = useQuestionBuilderStore((s) => s.addQuestion);
-  const addPassage = useQuestionBuilderStore((s) => s.addPassage);
-  const addQuestionToPassage = useQuestionBuilderStore((s) => s.addQuestionToPassage);
-  const updatePassage = useQuestionBuilderStore((s) => s.updatePassage);
-  const selectNode = useQuestionBuilderStore((s) => s.selectNode);
-  const replaceBuilderState = useQuestionBuilderStore((s) => s.replaceBuilderState);
+  const items = useAssessmentEditorStore((s) => s.items);
+  const selected = useAssessmentEditorStore((s) => s.selected);
+  const updatePassage = useAssessmentEditorStore((s) => s.updatePassage);
+  const selectNode = useAssessmentEditorStore((s) => s.selectNode);
+  const replaceBuilderState = useAssessmentEditorStore((s) => s.replaceState);
 
   const fullTestQuery = useGetFullTest(testId, mode === "update" && !!testId);
   const saveContentMutation = useSaveAssessmentContent();
@@ -467,7 +508,7 @@ export function AssessmentEditorPage() {
           questionsToAttempt: firstSection.questionsToAttempt ?? null,
           duration: firstSection.duration ?? null,
         });
-        const nextItems: AssessmentItem[] = firstSection.questions
+        const nextItems: AssessmentBuilderItem[] = firstSection.questions
           .filter(Boolean)
           .map((item) => {
             if (item?.type === "QUESTION" && item.question) {
@@ -480,7 +521,7 @@ export function AssessmentEditorPage() {
             }
             return null;
           })
-          .filter(Boolean) as AssessmentItem[];
+          .filter(Boolean) as AssessmentBuilderItem[];
 
         replaceBuilderState(
           nextItems,
@@ -498,74 +539,58 @@ export function AssessmentEditorPage() {
     }
 
     if (mode !== "update") {
-      if (typeof window !== "undefined") {
-        const saved = window.sessionStorage.getItem("assessment-setup-draft");
-        if (saved) {
-          try {
-            const draft = JSON.parse(saved) as {
-              setup?: SetupForm;
-              section?: SectionForm;
-              cId?: number | null;
-              lId?: number | null;
-              tId?: number | null;
-            };
-            if (draft.setup) setSetup(draft.setup);
-            if (draft.section) setSection(draft.section);
-            setCId(draft.cId ?? null);
-            setLId(draft.lId ?? null);
-            setTId(draft.tId ?? null);
-          } catch {
-            window.sessionStorage.removeItem("assessment-setup-draft");
-          }
-        }
-      }
       replaceBuilderState([], null);
       setInitialized(true);
     }
   }, [fullTestQuery.data, initialized, mode, replaceBuilderState]);
 
   const standaloneQuestions = items
-    .filter((i): i is Extract<AssessmentItem, { kind: "QUESTION" }> => i.kind === "QUESTION")
+    .filter(
+      (i): i is Extract<AssessmentBuilderItem, { kind: "QUESTION" }> =>
+        i.kind === "QUESTION",
+    )
     .map((i) => i.question);
   const passages = items
-    .filter((i): i is Extract<AssessmentItem, { kind: "PASSAGE" }> => i.kind === "PASSAGE")
+    .filter(
+      (i): i is Extract<AssessmentBuilderItem, { kind: "PASSAGE" }> =>
+        i.kind === "PASSAGE",
+    )
     .map((i) => i.passage);
 
-  const totalQuestions = getQuestionCount(items);
-  const totalMarks = getTotalMarks(items);
-
-  const progressValue = useMemo(
-    () => ((stepMeta[step].index - 1) / (stepOrder.length - 1)) * 100,
-    [step],
-  );
+  const totalQuestions = getAssessmentQuestionCount(items);
+  const totalMarks = getAssessmentTotalMarks(items);
 
   const selectedContent = useMemo(() => {
     if (!selected) return null;
     if (selected.kind === "QUESTION") {
       const q = standaloneQuestions.find((i) => i.id === selected.questionId);
-      return q ? <QuestionEditor question={q} /> : null;
+      return q ? <AssessmentQuestionEditor question={q} /> : null;
     }
     if (selected.kind === "PASSAGE") {
       const p = passages.find((i) => i.id === selected.passageId);
-      return p ? (
-        <PassageEditor
-          passage={p}
-          onChange={(next) => updatePassage(p.id, () => next)}
-          onAddQuestion={() => addQuestionToPassage(p.id)}
-        />
-      ) : null;
+      return p ? <AssessmentPassageEditor passage={p} /> : null;
     }
     const p = passages.find((i) => i.id === selected.passageId);
-    const qi = p?.questions.findIndex((i) => i.id === selected.questionId) ?? -1;
+    const qi =
+      p?.questions.findIndex((i) => i.id === selected.questionId) ?? -1;
     const q = p?.questions[qi];
-    return p && q ? <QuestionEditor question={q} passageId={p.id} index={qi} /> : null;
-  }, [addQuestionToPassage, passages, selected, standaloneQuestions, updatePassage]);
+    return p && q ? (
+      <AssessmentQuestionEditor question={q} passageId={p.id} />
+    ) : null;
+  }, [passages, selected, standaloneQuestions]);
 
-  const addBankQuestion = (question: AssessmentQuestion) => {
+  const addBankQuestion = (question: AssessmentBuilderQuestion) => {
     if (selected?.kind === "PASSAGE" || selected?.kind === "PASSAGE_QUESTION") {
       const passageId = selected.passageId;
-      updatePassage(passageId, (p) => ({ ...p, questions: [...p.questions, question] }));
-      selectNode({ kind: "PASSAGE_QUESTION", passageId, questionId: question.id });
+      updatePassage(passageId, (p) => ({
+        ...p,
+        questions: [...p.questions, question],
+      }));
+      selectNode({
+        kind: "PASSAGE_QUESTION",
+        passageId,
+        questionId: question.id,
+      });
       return;
     }
     replaceBuilderState(
@@ -574,7 +599,7 @@ export function AssessmentEditorPage() {
     );
   };
 
-  const addBankPassage = (passage: AssessmentPassage) => {
+  const addBankPassage = (passage: AssessmentBuilderPassage) => {
     replaceBuilderState(
       [...items, { id: passage.id, kind: "PASSAGE", passage }],
       { kind: "PASSAGE", passageId: passage.id },
@@ -582,9 +607,11 @@ export function AssessmentEditorPage() {
   };
 
   const validateFull = () => {
-    if (!setup.title.trim()) return "Title is required.";
-    if (!setup.duration || setup.duration < 1) return "Duration must be at least 1 minute.";
-    if (!setup.maxAttempts || setup.maxAttempts < 1) return "Max attempts must be at least 1.";
+    if (!setup.title.trim()) return "Assessment title is required.";
+    if (!setup.duration || setup.duration < 1)
+      return "Duration must be at least 1 minute.";
+    if (!setup.maxAttempts || setup.maxAttempts < 1)
+      return "Max attempts must be at least 1.";
     if (setup.type === "LIVE" && (!setup.startTime || !setup.endTime)) {
       return "LIVE assessments require both start and end time.";
     }
@@ -598,7 +625,10 @@ export function AssessmentEditorPage() {
       if (err) return err;
     }
     if (section.type === "OPTIONAL") {
-      if (!section.questionsToAttempt || section.questionsToAttempt >= totalQuestions) {
+      if (
+        !section.questionsToAttempt ||
+        section.questionsToAttempt >= totalQuestions
+      ) {
         return "Optional section requires questions to attempt less than total questions.";
       }
     }
@@ -607,7 +637,10 @@ export function AssessmentEditorPage() {
 
   const handleSubmit = async (nextStatus: TestStatus) => {
     const err = validateFull();
-    if (err) { toast.error(err); return; }
+    if (err) {
+      toast.error(err);
+      return;
+    }
 
     try {
       const savedContent = await saveContentMutation.mutateAsync({
@@ -615,29 +648,40 @@ export function AssessmentEditorPage() {
         tId,
         standaloneQuestions: standaloneQuestions.map((q) => ({
           qId: q.serverId ?? null,
-          ...questionToPayload(q),
+          ...toQuestionPayload(q),
         })),
         passages: passages.map((p) => ({
           pId: p.serverId ?? null,
-          ...passageToPayload(p),
+          ...toPassagePayload(p),
           questions: p.questions.map((q) => ({
             qId: q.serverId ?? null,
-            ...questionToPayload(q),
+            ...toQuestionPayload(q),
           })),
         })),
       });
 
       const savedQuestions = savedContent.data.data.standaloneQuestions;
       const savedPassages = savedContent.data.data.passages;
-      let qi = 0, pi = 0;
+      let qi = 0,
+        pi = 0;
 
       const sectionQuestions = items.map((item, idx) => {
         if (item.kind === "QUESTION") {
           const saved = savedQuestions[qi++];
-          return { qId: saved.qId, sequenceNo: idx + 1, marksOverride: null, negativeMarksOverride: null };
+          return {
+            qId: saved.qId,
+            sequenceNo: idx + 1,
+            marksOverride: null,
+            negativeMarksOverride: null,
+          };
         }
         const saved = savedPassages[pi++];
-        return { pId: saved.pId, sequenceNo: idx + 1, marksOverride: null, negativeMarksOverride: null };
+        return {
+          pId: saved.pId,
+          sequenceNo: idx + 1,
+          marksOverride: null,
+          negativeMarksOverride: null,
+        };
       });
 
       const payload: SaveFullTestInput = {
@@ -664,7 +708,10 @@ export function AssessmentEditorPage() {
         maxAttempts: setup.maxAttempts,
         language: setup.language,
         tags: setup.tags
-          ? setup.tags.split(",").map((t) => t.trim()).filter(Boolean)
+          ? setup.tags
+              .split(",")
+              .map((t) => t.trim())
+              .filter(Boolean)
           : [],
         isPremium: setup.visibility === "PREMIUM",
         maps: buildMaps(cId, lId, tId),
@@ -675,7 +722,8 @@ export function AssessmentEditorPage() {
             sequenceNo: 1,
             type: section.type,
             totalQuestionsInSection: totalQuestions,
-            questionsToAttempt: section.type === "OPTIONAL" ? section.questionsToAttempt : null,
+            questionsToAttempt:
+              section.type === "OPTIONAL" ? section.questionsToAttempt : null,
             duration: section.duration,
             totalMarks,
             negativeMarking: setup.negativeMarking,
@@ -690,30 +738,13 @@ export function AssessmentEditorPage() {
         await createTestMutation.mutateAsync(payload);
       }
 
-      toast.success(mode === "update" ? "Assessment updated." : "Assessment created.");
+      toast.success(
+        mode === "update" ? "Assessment updated." : "Assessment created.",
+      );
       router.push("/assessments");
     } catch (error) {
       toast.error(getErrorMessage(error, "Failed to save assessment."));
     }
-  };
-
-  const goToBuilderStep = () => {
-    const errors = validateSetupFields(setup);
-    setSetupErrors(errors);
-    if (Object.keys(errors).length > 0) return;
-    setStep("builder");
-  };
-
-  const saveSetupDraft = () => {
-    const errors = validateSetupFields(setup);
-    setSetupErrors(errors);
-    if (typeof window !== "undefined") {
-      window.sessionStorage.setItem(
-        "assessment-setup-draft",
-        JSON.stringify({ setup, section, cId, lId, tId }),
-      );
-    }
-    toast.success("Assessment setup saved as draft.");
   };
 
   const busy =
@@ -723,7 +754,7 @@ export function AssessmentEditorPage() {
     updateTestMutation.isPending;
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="h-screen flex flex-col">
       <QuestionBankDialog
         open={questionBankOpen}
         onOpenChange={setQuestionBankOpen}
@@ -731,58 +762,92 @@ export function AssessmentEditorPage() {
         onAddPassage={addBankPassage}
       />
 
-      <StepHeader
-        step={step}
-        setStep={setStep}
-        progressValue={progressValue}
-        mode={mode === "update" ? "update" : "create"}
-      />
+      {/* ── Top header ── */}
+      <header className="flex shrink-0 items-center gap-3 border-b border-border/60 bg-background px-4 py-2.5">
+        <Button
+          variant="ghost"
+          size="sm"
+          className="gap-1.5 text-muted-foreground"
+          onClick={() => router.push("/assessments")}
+        >
+          <ChevronLeft className="size-4" />
+          Assessments
+        </Button>
 
-      {step === "setup" ? (
-        <SetupStep
-          setup={setup}
-          setSetup={setSetup}
-          setupErrors={setupErrors}
-          setSetupErrors={setSetupErrors}
-          onNext={goToBuilderStep}
-          onSaveDraft={saveSetupDraft}
-          onCancel={() => router.push("/assessments")}
-        />
-      ) : null}
+        <div className="mx-2 h-5 w-px bg-border" />
 
-      {step === "builder" ? (
-        <BuilderStep
-          selectedContent={selectedContent}
-          onOpenQuestionBank={() => setQuestionBankOpen(true)}
-          onAddQuestion={addQuestion}
-          onAddPassage={addPassage}
-          onBack={() => setStep("setup")}
-          onNext={() => setStep("publish")}
+        {/* Inline title */}
+        <input
+          value={setup.title}
+          onChange={(e) => setSetup((s) => ({ ...s, title: e.target.value }))}
+          placeholder="Untitled Assessment"
+          className="min-w-0 flex-1 bg-transparent text-sm font-medium outline-none placeholder:text-muted-foreground"
         />
-      ) : null}
 
-      {step === "publish" ? (
-        <PublishStep
-          setup={setup}
-          setSetup={setSetup}
-          section={section}
-          setSection={setSection}
-          cId={cId}
-          setCId={setCId}
-          lId={lId}
-          setLId={setLId}
-          tId={tId}
-          setTId={setTId}
-          totalQuestions={totalQuestions}
-          totalMarks={totalMarks}
-          busy={busy}
-          courses={coursesQuery.data ?? []}
-          levels={levelsQuery.data ?? []}
-          topics={topicsQuery.data ?? []}
-          onBack={() => setStep("builder")}
-          onSubmit={handleSubmit}
-        />
-      ) : null}
+        {/* Duration pill */}
+        <div className="flex items-center gap-1.5 rounded-full border border-border/60 bg-muted/40 px-3 py-1">
+          <input
+            type="number"
+            min={1}
+            value={setup.duration}
+            onChange={(e) =>
+              setSetup((s) => ({ ...s, duration: Number(e.target.value) || 1 }))
+            }
+            className="w-10 bg-transparent text-right text-xs font-semibold outline-none"
+          />
+          <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">
+            min
+          </span>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => handleSubmit("DRAFT")}
+            disabled={busy}
+          >
+            Save Draft
+          </Button>
+          <Button size="sm" onClick={() => setView("publish")}>
+            Publish Assessment
+          </Button>
+        </div>
+      </header>
+
+      {/* ── Content ── */}
+      <main className="flex-1 overflow-hidden">
+        {view === "builder" ? (
+          <BuilderStep
+            selectedContent={selectedContent}
+            totalQuestions={totalQuestions}
+            totalMarks={totalMarks}
+            onOpenQuestionBank={() => setQuestionBankOpen(true)}
+            onNext={() => setView("publish")}
+          />
+        ) : (
+          <PublishStep
+            setup={setup}
+            setSetup={setSetup}
+            section={section}
+            setSection={setSection}
+            cId={cId}
+            setCId={setCId}
+            lId={lId}
+            setLId={setLId}
+            tId={tId}
+            setTId={setTId}
+            totalQuestions={totalQuestions}
+            totalMarks={totalMarks}
+            busy={busy}
+            courses={coursesQuery.data ?? []}
+            levels={levelsQuery.data ?? []}
+            topics={topicsQuery.data ?? []}
+            onBack={() => setView("builder")}
+            onSubmit={handleSubmit}
+          />
+        )}
+      </main>
     </div>
   );
 }

@@ -5,6 +5,12 @@
   line-height: 1.7;
 }
 
+.content-preview-content .ProseMirror {
+  min-height: 0;
+  padding: 0;
+  color: var(--foreground);
+}
+
 /* Placeholder */
 .rich-text-content .ProseMirror p.is-editor-empty:first-child::before {
   content: attr(data-placeholder);
@@ -69,6 +75,25 @@
   font-size: 0.8em;
 }
 
+.content-preview-content .ProseMirror pre {
+  overflow-x: auto;
+  margin: 0.85rem 0;
+  border: 1px solid color-mix(in oklch, var(--border) 70%, transparent);
+  border-radius: var(--radius);
+  background: color-mix(in oklch, var(--muted) 55%, transparent);
+  padding: 0.875rem 1rem;
+  box-shadow: var(--shadow-xs);
+}
+
+.content-preview-content .ProseMirror pre code {
+  display: block;
+  background: transparent;
+  padding: 0;
+  color: var(--foreground);
+  font-size: 0.82rem;
+  line-height: 1.7;
+}
+
 /* HR */
 .rich-text-content .ProseMirror hr {
   border: none;
@@ -120,6 +145,36 @@
 /* Paragraph spacing */
 .rich-text-content .ProseMirror p {
   margin: 0.2em 0;
+}
+
+.content-preview-content .ProseMirror p:first-child,
+.content-preview-content .ProseMirror h1:first-child,
+.content-preview-content .ProseMirror h2:first-child,
+.content-preview-content .ProseMirror h3:first-child,
+.content-preview-content .ProseMirror h4:first-child {
+  margin-top: 0;
+}
+
+.content-preview-content .ProseMirror table {
+  width: 100%;
+  margin: 0.85rem 0;
+  border-collapse: collapse;
+  overflow: hidden;
+  border-radius: var(--radius);
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--border) 70%, transparent);
+}
+
+.content-preview-content .ProseMirror th,
+.content-preview-content .ProseMirror td {
+  border: 1px solid color-mix(in oklch, var(--border) 65%, transparent);
+  padding: 0.65rem 0.8rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.content-preview-content .ProseMirror th {
+  background: color-mix(in oklch, var(--muted) 50%, transparent);
+  font-weight: 600;
 }
 
 /* Selection */

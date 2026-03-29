@@ -44,6 +44,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Badge } from "@/components/ui/badge";
+import { ContentPreview } from "@/components/shared/ContentPreview";
 import { cn } from "@/lib/utils";
 import { stripHtml } from "@/lib/strip-html";
 
@@ -435,6 +437,23 @@ export function QuestionBankPage() {
     ),
   ) as string[];
 
+  const renderTagList = (
+    values: string[],
+    emptyMessage: string,
+    variant: "default" | "secondary" = "secondary",
+  ) =>
+    values.length ? (
+      <div className="flex flex-wrap gap-2">
+        {values.map((value) => (
+          <Badge key={value} variant={variant} className="font-medium">
+            {value}
+          </Badge>
+        ))}
+      </div>
+    ) : (
+      <p className="text-sm text-muted-foreground">{emptyMessage}</p>
+    );
+
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -741,175 +760,179 @@ export function QuestionBankPage() {
         open={!!previewTarget}
         onOpenChange={(open) => !open && setPreviewTarget(null)}
       >
-        <DialogContent className="max-h-[90vh] max-w-4xl overflow-y-auto border-border p-0">
-          <div className="border-b border-border bg-muted/40 px-6 py-4">
+        <DialogContent className="max-h-[90vh] max-w-5xl overflow-y-auto p-0">
+          <div className="px-6 pt-6 pb-4">
             <DialogHeader>
-              <DialogTitle className="text-sm font-semibold">
+              <DialogTitle className="text-base font-semibold tracking-tight">
                 {previewTarget?.kind === "passage"
                   ? "Passage Details"
                   : "Question Details"}
               </DialogTitle>
-              <DialogDescription className="text-xs">
+              <DialogDescription className="text-sm">
                 Full content and metadata for the selected library item.
               </DialogDescription>
             </DialogHeader>
           </div>
 
-          <div className="px-6 py-5">
+          <div className="space-y-6 px-6 pb-6">
             {previewLoading ? (
               <div className="flex items-center gap-3 py-12 text-sm text-muted-foreground">
                 <div className="size-4 animate-spin border-2 border-border border-t-foreground" />
                 Loading details…
               </div>
             ) : previewTarget?.kind === "question" && previewQuestion ? (
-              <div className="space-y-5">
-                <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-                  <div className="border border-border bg-muted/40 p-3">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+              <div className="space-y-6">
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                  <div className="rounded-xl bg-muted/35 px-4 py-3 shadow-xs">
+                    <p className="text-[11px] font-medium text-muted-foreground">
                       Type
                     </p>
-                    <p className="mt-1.5 text-sm font-semibold text-foreground">
+                    <p className="mt-1 text-sm font-semibold text-foreground">
                       {previewQuestion.type}
                     </p>
                   </div>
-                  <div className="border border-border bg-muted/40 p-3">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                  <div className="rounded-xl bg-muted/35 px-4 py-3 shadow-xs">
+                    <p className="text-[11px] font-medium text-muted-foreground">
                       Difficulty
                     </p>
-                    <p className="mt-1.5 text-sm font-semibold text-foreground">
+                    <p className="mt-1 text-sm font-semibold text-foreground">
                       {previewQuestion.difficulty}
                     </p>
                   </div>
-                  <div className="border border-border bg-muted/40 p-3">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                  <div className="rounded-xl bg-muted/35 px-4 py-3 shadow-xs">
+                    <p className="text-[11px] font-medium text-muted-foreground">
                       Status
                     </p>
-                    <p className="mt-1.5 text-sm font-semibold text-foreground">
+                    <p className="mt-1 text-sm font-semibold text-foreground">
                       {previewQuestion.status}
                     </p>
                   </div>
-                  <div className="border border-border bg-muted/40 p-3">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                  <div className="rounded-xl bg-muted/35 px-4 py-3 shadow-xs">
+                    <p className="text-[11px] font-medium text-muted-foreground">
                       Marks
                     </p>
-                    <p className="mt-1.5 text-sm font-semibold text-foreground tabular-nums">
+                    <p className="mt-1 text-sm font-semibold text-foreground tabular-nums">
                       {previewQuestion.marks} / -{previewQuestion.negativeMarks}
                     </p>
                   </div>
                 </div>
 
-                <section className="space-y-1.5">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                <section className="space-y-3">
+                  <p className="text-xs font-medium text-muted-foreground">
                     Question
                   </p>
-                  <div className="border border-border bg-card p-4">
-                    <div
-                      className="prose prose-slate max-w-none text-sm"
-                      dangerouslySetInnerHTML={{
-                        __html: previewQuestion.questionText,
-                      }}
+                  <div className="rounded-2xl bg-card px-5 py-4 shadow-xs ring-1 ring-border/50">
+                    <ContentPreview
+                      htmlContent={previewQuestion.questionText}
+                      emptyMessage={previewQuestionText || "No question text."}
                     />
-                    {!previewQuestion.questionText && (
-                      <p className="text-sm text-muted-foreground">
-                        {previewQuestionText || "No question text."}
-                      </p>
-                    )}
                   </div>
                 </section>
 
                 {previewQuestion.options &&
                 previewQuestion.options.length > 0 ? (
-                  <section className="space-y-1.5">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                  <section className="space-y-3">
+                    <p className="text-xs font-medium text-muted-foreground">
                       Options
                     </p>
-                    <div className="grid gap-1.5">
+                    <div className="grid gap-3">
                       {previewQuestion.options.map((option, index) => (
                         <div
                           key={option.id}
                           className={cn(
-                            "border px-4 py-2.5 text-sm",
+                            "rounded-xl px-4 py-3 shadow-xs ring-1",
                             option.isCorrect
-                              ? "border-success-200 bg-success-100 text-success-900"
-                              : "border-border bg-muted/40 text-foreground",
+                              ? "bg-success-100/80 ring-success-200"
+                              : "bg-card ring-border/50",
                           )}
                         >
-                          <span className="mr-2 font-semibold text-muted-foreground">
-                            {index + 1}.
-                          </span>
-                          {option.text}
+                          <div className="mb-2 flex items-center justify-between gap-3">
+                            <span className="text-xs font-medium text-muted-foreground">
+                              Option {index + 1}
+                            </span>
+                            {option.isCorrect ? (
+                              <Badge variant="success">Correct</Badge>
+                            ) : null}
+                          </div>
+                          <ContentPreview
+                            htmlContent={option.text}
+                            emptyMessage="No option text."
+                          />
                         </div>
                       ))}
                     </div>
                   </section>
                 ) : null}
 
-                <div className="grid gap-4 lg:grid-cols-2">
-                  <section className="space-y-2">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                <div className="grid gap-5 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)]">
+                  <section className="space-y-3">
+                    <p className="text-xs font-medium text-muted-foreground">
                       Correct Answer
                     </p>
-                    <div className="border border-border bg-muted/40 p-3 text-sm text-foreground">
+                    <div className="rounded-xl bg-muted/35 px-4 py-3 text-sm text-foreground shadow-xs">
                       {Array.isArray(previewQuestion.correctAnswer)
                         ? previewQuestion.correctAnswer.join(", ")
                         : previewQuestion.correctAnswer || "Not set"}
                     </div>
                   </section>
-                  <section className="space-y-2">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                  <section className="space-y-3">
+                    <p className="text-xs font-medium text-muted-foreground">
                       Explanation
                     </p>
-                    <div className="border border-border bg-muted/40 p-3 text-sm text-foreground">
-                      {previewQuestion.explanation || "No explanation."}
+                    <div className="rounded-2xl bg-card px-5 py-4 shadow-xs ring-1 ring-border/50">
+                      <ContentPreview
+                        htmlContent={previewQuestion.explanation}
+                        emptyMessage="No explanation."
+                      />
                     </div>
                   </section>
                 </div>
 
-                <div className="grid gap-4 lg:grid-cols-2">
-                  <section className="space-y-2">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                <div className="grid gap-5 lg:grid-cols-2">
+                  <section className="space-y-3">
+                    <p className="text-xs font-medium text-muted-foreground">
                       Mapped Levels
                     </p>
-                    <div className="border border-border bg-muted/40 p-3 text-sm text-foreground">
-                      {previewLevelNames.length
-                        ? previewLevelNames.join(", ")
-                        : "No level mapping."}
-                    </div>
+                    {renderTagList(
+                      previewLevelNames,
+                      "No level mapping.",
+                      "secondary",
+                    )}
                   </section>
-                  <section className="space-y-2">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                  <section className="space-y-3">
+                    <p className="text-xs font-medium text-muted-foreground">
                       Mapped Topics
                     </p>
-                    <div className="border border-border bg-muted/40 p-3 text-sm text-foreground">
-                      {previewTopicNames.length
-                        ? previewTopicNames.join(", ")
-                        : "No topic mapping."}
-                    </div>
+                    {renderTagList(
+                      previewTopicNames,
+                      "No topic mapping.",
+                      "secondary",
+                    )}
                   </section>
                 </div>
 
-                <div className="grid gap-4 lg:grid-cols-3">
-                  <div className="border border-border bg-muted/40 p-3 text-sm text-foreground">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                <div className="grid gap-3 lg:grid-cols-3">
+                  <div className="rounded-xl bg-muted/35 px-4 py-3 text-sm text-foreground shadow-xs">
+                    <p className="text-[11px] font-medium text-muted-foreground">
                       Bloom&apos;s
                     </p>
-                    <p className="mt-1.5 font-medium text-foreground">
+                    <p className="mt-1 font-medium text-foreground">
                       {previewQuestion.bloomsLevel || "Not set"}
                     </p>
                   </div>
-                  <div className="border border-border bg-muted/40 p-3 text-sm text-foreground">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                  <div className="rounded-xl bg-muted/35 px-4 py-3 text-sm text-foreground shadow-xs">
+                    <p className="text-[11px] font-medium text-muted-foreground">
                       Language
                     </p>
-                    <p className="mt-1.5 font-medium text-foreground">
+                    <p className="mt-1 font-medium text-foreground">
                       {previewQuestion.language || "Not set"}
                     </p>
                   </div>
-                  <div className="border border-border bg-muted/40 p-3 text-sm text-foreground">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                  <div className="rounded-xl bg-muted/35 px-4 py-3 text-sm text-foreground shadow-xs">
+                    <p className="text-[11px] font-medium text-muted-foreground">
                       Time Limit
                     </p>
-                    <p className="mt-1.5 font-medium text-foreground">
+                    <p className="mt-1 font-medium text-foreground">
                       {previewQuestion.timeLimit
                         ? `${previewQuestion.timeLimit} sec`
                         : "Not set"}
@@ -917,49 +940,49 @@ export function QuestionBankPage() {
                   </div>
                 </div>
 
-                <div className="grid gap-4 lg:grid-cols-2">
-                  <section className="space-y-2">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                <div className="grid gap-5 lg:grid-cols-2">
+                  <section className="space-y-3">
+                    <p className="text-xs font-medium text-muted-foreground">
                       Hint
                     </p>
-                    <div className="border border-border bg-muted/40 p-3 text-sm text-foreground">
+                    <div className="rounded-xl bg-muted/35 px-4 py-3 text-sm text-foreground shadow-xs">
                       {previewQuestion.hint || "No hint."}
                     </div>
                   </section>
-                  <section className="space-y-2">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                  <section className="space-y-3">
+                    <p className="text-xs font-medium text-muted-foreground">
                       Tags
                     </p>
-                    <div className="border border-border bg-muted/40 p-3 text-sm text-foreground">
-                      {previewQuestion.tags?.length
-                        ? previewQuestion.tags.join(", ")
-                        : "No tags."}
-                    </div>
+                    {renderTagList(
+                      previewQuestion.tags ?? [],
+                      "No tags.",
+                      "default",
+                    )}
                   </section>
                 </div>
 
-                <div className="grid gap-4 lg:grid-cols-3">
-                  <div className="border border-border bg-muted/40 p-3 text-sm text-foreground">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                <div className="grid gap-3 lg:grid-cols-3">
+                  <div className="rounded-xl bg-muted/35 px-4 py-3 text-sm text-foreground shadow-xs">
+                    <p className="text-[11px] font-medium text-muted-foreground">
                       Source
                     </p>
-                    <p className="mt-1.5 font-medium text-foreground">
+                    <p className="mt-1 font-medium text-foreground">
                       {previewQuestion.source || "Not set"}
                     </p>
                   </div>
-                  <div className="border border-border bg-muted/40 p-3 text-sm text-foreground">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                  <div className="rounded-xl bg-muted/35 px-4 py-3 text-sm text-foreground shadow-xs">
+                    <p className="text-[11px] font-medium text-muted-foreground">
                       Premium
                     </p>
-                    <p className="mt-1.5 font-medium text-foreground">
+                    <p className="mt-1 font-medium text-foreground">
                       {previewQuestion.isPremium ? "Yes" : "No"}
                     </p>
                   </div>
-                  <div className="border border-border bg-muted/40 p-3 text-sm text-foreground">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                  <div className="rounded-xl bg-muted/35 px-4 py-3 text-sm text-foreground shadow-xs">
+                    <p className="text-[11px] font-medium text-muted-foreground">
                       Passage
                     </p>
-                    <p className="mt-1.5 font-medium text-foreground">
+                    <p className="mt-1 font-medium text-foreground">
                       {previewQuestion.pId
                         ? `P-${previewQuestion.pId}`
                         : "Standalone"}
@@ -970,113 +993,106 @@ export function QuestionBankPage() {
             ) : previewTarget?.kind === "passage" && previewPassage ? (
               <div className="space-y-6">
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                  <div className="border border-border bg-muted/40 p-3">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                  <div className="rounded-xl bg-muted/35 px-4 py-3 shadow-xs">
+                    <p className="text-[11px] font-medium text-muted-foreground">
                       Status
                     </p>
-                    <p className="mt-1.5 text-sm font-semibold text-foreground">
+                    <p className="mt-1 text-sm font-semibold text-foreground">
                       {previewPassage.status}
                     </p>
                   </div>
-                  <div className="border border-border bg-muted/40 p-3">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                  <div className="rounded-xl bg-muted/35 px-4 py-3 shadow-xs">
+                    <p className="text-[11px] font-medium text-muted-foreground">
                       Questions
                     </p>
-                    <p className="mt-1.5 text-sm font-semibold text-foreground">
+                    <p className="mt-1 text-sm font-semibold text-foreground">
                       {previewPassageQuestions.length}
                     </p>
                   </div>
-                  <div className="border border-border bg-muted/40 p-3">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                  <div className="rounded-xl bg-muted/35 px-4 py-3 shadow-xs">
+                    <p className="text-[11px] font-medium text-muted-foreground">
                       Marks
                     </p>
-                    <p className="mt-1.5 text-sm font-semibold text-foreground">
+                    <p className="mt-1 text-sm font-semibold text-foreground">
                       {previewPassage.totalMarks ?? "Not set"}
                     </p>
                   </div>
-                  <div className="border border-border bg-muted/40 p-3">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                  <div className="rounded-xl bg-muted/35 px-4 py-3 shadow-xs">
+                    <p className="text-[11px] font-medium text-muted-foreground">
                       Language
                     </p>
-                    <p className="mt-1.5 text-sm font-semibold text-foreground">
+                    <p className="mt-1 text-sm font-semibold text-foreground">
                       {previewPassage.language || "Not set"}
                     </p>
                   </div>
                 </div>
 
-                <section className="space-y-2">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                <section className="space-y-3">
+                  <p className="text-xs font-medium text-muted-foreground">
                     Title
                   </p>
-                  <div className="border border-border bg-muted/40 p-3 text-sm font-medium text-foreground">
+                  <div className="rounded-xl bg-muted/35 px-4 py-3 text-sm font-medium text-foreground shadow-xs">
                     {previewPassage.title || "Untitled passage"}
                   </div>
                 </section>
 
-                <section className="space-y-2">
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                <section className="space-y-3">
+                  <p className="text-xs font-medium text-muted-foreground">
                     Passage Content
                   </p>
-                  <div className="border border-border bg-card p-3">
-                    <div
-                      className="prose prose-slate max-w-none text-sm"
-                      dangerouslySetInnerHTML={{
-                        __html: previewPassage.content,
-                      }}
+                  <div className="rounded-2xl bg-card px-5 py-4 shadow-xs ring-1 ring-border/50">
+                    <ContentPreview
+                      htmlContent={previewPassage.content}
+                      emptyMessage={previewPassageText || "No passage content."}
                     />
-                    {!previewPassage.content && (
-                      <p className="text-sm text-muted-foreground">
-                        {previewPassageText || "No passage content."}
-                      </p>
-                    )}
                   </div>
                 </section>
 
-                <div className="grid gap-4 lg:grid-cols-2">
-                  <div className="border border-border bg-muted/40 p-3 text-sm text-foreground">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                <div className="grid gap-3 lg:grid-cols-2">
+                  <div className="rounded-xl bg-muted/35 px-4 py-3 text-sm text-foreground shadow-xs">
+                    <p className="text-[11px] font-medium text-muted-foreground">
                       Source
                     </p>
-                    <p className="mt-1.5 font-medium text-foreground">
+                    <p className="mt-1 font-medium text-foreground">
                       {previewPassage.source || "Not set"}
                     </p>
                   </div>
-                  <div className="border border-border bg-muted/40 p-3 text-sm text-foreground">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                  <div className="rounded-xl bg-muted/35 px-4 py-3 text-sm text-foreground shadow-xs">
+                    <p className="text-[11px] font-medium text-muted-foreground">
                       Premium
                     </p>
-                    <p className="mt-1.5 font-medium text-foreground">
+                    <p className="mt-1 font-medium text-foreground">
                       {previewPassage.isPremium ? "Yes" : "No"}
                     </p>
                   </div>
                 </div>
 
-                <div className="grid gap-4 lg:grid-cols-2">
-                  <section className="space-y-2">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                <div className="grid gap-5 lg:grid-cols-2">
+                  <section className="space-y-3">
+                    <p className="text-xs font-medium text-muted-foreground">
                       Mapped Levels
                     </p>
-                    <div className="border border-border bg-muted/40 p-3 text-sm text-foreground">
-                      {previewPassageLevelNames.length
-                        ? previewPassageLevelNames.join(", ")
-                        : "No level mapping."}
-                    </div>
+                    {renderTagList(
+                      previewPassageLevelNames,
+                      "No level mapping.",
+                      "secondary",
+                    )}
                   </section>
-                  <section className="space-y-2">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                  <section className="space-y-3">
+                    <p className="text-xs font-medium text-muted-foreground">
                       Mapped Topics
                     </p>
-                    <div className="border border-border bg-muted/40 p-3 text-sm text-foreground">
-                      {previewPassageTopicNames.length
-                        ? previewPassageTopicNames.join(", ")
-                        : "No topic mapping."}
-                    </div>
+                    {renderTagList(
+                      previewPassageTopicNames,
+                      "No topic mapping.",
+                      "secondary",
+                    )}
                   </section>
                 </div>
 
                 <section className="space-y-3">
                   <div className="flex items-center justify-between gap-3">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                    <p className="text-xs font-medium text-muted-foreground">
                       Child Questions
                     </p>
                     <Button
@@ -1104,10 +1120,10 @@ export function QuestionBankPage() {
                               qId: question.qId,
                             })
                           }
-                          className="flex w-full cursor-pointer items-start justify-between gap-3 border border-border bg-muted/40 px-4 py-3 text-left transition-colors hover:border-primary/25 hover:bg-card"
+                          className="flex w-full cursor-pointer items-start justify-between gap-3 rounded-xl bg-card px-4 py-3 text-left shadow-xs ring-1 ring-border/50 transition-all hover:-translate-y-0.5 hover:shadow-sm"
                         >
                           <div className="min-w-0 flex-1">
-                            <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
+                            <p className="text-[11px] font-medium text-muted-foreground">
                               Question {index + 1} • {question.type}
                             </p>
                             <p className="mt-1 line-clamp-2 text-sm text-foreground">
@@ -1122,7 +1138,7 @@ export function QuestionBankPage() {
                       ))}
                     </div>
                   ) : (
-                    <div className="border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">
+                    <div className="rounded-xl border border-dashed border-border/70 px-4 py-8 text-center text-sm text-muted-foreground">
                       No child questions in this passage yet.
                     </div>
                   )}
