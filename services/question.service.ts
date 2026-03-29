@@ -23,6 +23,9 @@ function normalizeQuestionParams(filters: QuestionBankFilters) {
   const params: Record<string, unknown> = {
     page: filters.page,
     limit: filters.limit,
+    includeOptions: true,
+    includeAnswer: true,
+    includeExplanation: true,
   };
 
   if (filters.search.trim()) params.q = filters.search.trim();

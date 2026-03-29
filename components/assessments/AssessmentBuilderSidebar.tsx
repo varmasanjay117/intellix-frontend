@@ -23,7 +23,7 @@ export function AssessmentBuilderSidebar() {
   const deletePassage = useAssessmentEditorStore(
     (state) => state.deletePassage,
   );
-
+  console.log("items", items);
   return (
     <aside className="w-full max-w-80 rounded-xl border border-border/60 bg-card shadow-xs">
       <div className="flex items-center justify-between border-b border-border/60 px-4 py-3">

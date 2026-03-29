@@ -76,6 +76,7 @@ export interface CreatePassageInput {
 
 export interface SaveAssessmentQuestionInput extends CreateQuestionInput {
   qId?: number | null;
+  addedFrom?: 1 | 2;
 }
 
 export interface SaveAssessmentPassageInput extends CreatePassageInput {
@@ -94,6 +95,7 @@ export interface Question {
   qId: number;
   questionId: string;       // "Q000001"
   pId: number | null;       // null = standalone
+  addedFrom?: 1 | 2;
   questionText: string;     // HTML
   type: QuestionType;
   difficulty: DifficultyLevel;

@@ -17,9 +17,9 @@ function createId(prefix: string) {
   return `${prefix}-${idCounter}`;
 }
 
-function createOption(label: string): AssessmentOption {
+function createOption(id: number, label: string): AssessmentOption {
   return {
-    id: createId("option"),
+    id: String(id),
     text: label,
   };
 }
@@ -30,6 +30,7 @@ export function createAssessmentQuestion(
 ): AssessmentBuilderQuestion {
   const base = {
     id: createId("question"),
+    addedFrom: 2 as const,
     type,
     difficulty: "MEDIUM" as const,
     questionText: `<p>Question ${index}</p>`,
@@ -42,14 +43,14 @@ export function createAssessmentQuestion(
       return {
         ...base,
         type,
-        options: [createOption("Option A"), createOption("Option B")],
+        options: [createOption(1, "Option A"), createOption(2, "Option B")],
         correctAnswer: "",
       };
     case "MCQ_MULTIPLE":
       return {
         ...base,
         type,
-        options: [createOption("Option A"), createOption("Option B")],
+        options: [createOption(1, "Option A"), createOption(2, "Option B")],
         correctAnswer: [],
       };
     case "TRUE_FALSE":
@@ -98,6 +99,7 @@ export function convertAssessmentQuestionType(
     ...next,
     id: question.id,
     serverId: question.serverId,
+    addedFrom: question.addedFrom,
     questionText: question.questionText,
     explanation: question.explanation,
     difficulty: question.difficulty,

@@ -3,7 +3,6 @@
 import type { ReactNode } from "react";
 import { BookOpen, Library, Plus, Target } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -21,7 +20,17 @@ import { useAssessmentEditorStore } from "./builder/store";
 import type {
   AssessmentBuilderQuestion,
   AssessmentDifficulty,
+  AssessmentQuestionType,
 } from "./builder/types";
+
+const QUESTION_TYPES: { value: AssessmentQuestionType; label: string }[] = [
+  { value: "MCQ_SINGLE", label: "Single Correct" },
+  { value: "MCQ_MULTIPLE", label: "Multiple Correct" },
+  { value: "TRUE_FALSE", label: "True / False" },
+  { value: "FILL_BLANK", label: "Fill in the Blank" },
+  { value: "SHORT_ANSWER", label: "Short Answer" },
+  { value: "INTEGER", label: "Integer" },
+];
 
 // ─── Metadata panel ───────────────────────────────────────────────────────────
 
@@ -35,6 +44,7 @@ function QuestionMetadataPanel({
   const selected = useAssessmentEditorStore((s) => s.selected);
   const items = useAssessmentEditorStore((s) => s.items);
   const updateQuestion = useAssessmentEditorStore((s) => s.updateQuestion);
+  const setQuestionType = useAssessmentEditorStore((s) => s.setQuestionType);
 
   let selectedQuestion: AssessmentBuilderQuestion | null = null;
   let selectedPassageId: string | undefined;
@@ -130,6 +140,33 @@ function QuestionMetadataPanel({
 
           <div>
             <Label className="text-xs font-medium text-muted-foreground">
+              Question Type
+            </Label>
+            <Select
+              value={selectedQuestion.type}
+              onValueChange={(v) =>
+                setQuestionType(
+                  selectedQuestion!.id,
+                  v as AssessmentQuestionType,
+                  selectedPassageId,
+                )
+              }
+            >
+              <SelectTrigger className="mt-1.5">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {QUESTION_TYPES.map((t) => (
+                  <SelectItem key={t.value} value={t.value}>
+                    {t.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div>
+            <Label className="text-xs font-medium text-muted-foreground">
               Marks
             </Label>
             <Input
@@ -171,17 +208,6 @@ function QuestionMetadataPanel({
                 <SelectItem value="HARD">Hard</SelectItem>
               </SelectContent>
             </Select>
-          </div>
-
-          <div>
-            <Label className="text-xs font-medium text-muted-foreground">
-              Question Type
-            </Label>
-            <div className="mt-1.5">
-              <Badge variant="secondary" className="text-xs">
-                {selectedQuestion.type.replace(/_/g, " ")}
-              </Badge>
-            </div>
           </div>
         </div>
       ) : (

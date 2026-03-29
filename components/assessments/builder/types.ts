@@ -18,6 +18,7 @@ export type AssessmentOption = {
 type BaseQuestion = {
   id: string;
   serverId?: number;
+  addedFrom: 1 | 2;
   type: AssessmentQuestionType;
   difficulty: AssessmentDifficulty;
   questionText: string;

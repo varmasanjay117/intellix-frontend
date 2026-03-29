@@ -108,11 +108,19 @@ function questionFromApi(question: Question): AssessmentBuilderQuestion {
   const base = {
     id: `question-${question.qId}`,
     serverId: question.qId,
+    addedFrom: question.addedFrom ?? 1,
     questionText: normalizeRichText(question.questionText, ""),
     explanation: normalizeRichText(question.explanation, ""),
     type: question.type as AssessmentBuilderQuestion["type"],
     difficulty: question.difficulty,
     marks: question.marks,
+    options: question.options?.map((o) => ({
+      id: String(o.id),
+      text: normalizeRichText(o.text, ""),
+    })),
+    correctAnswer:
+      question.correctAnswer != null ? String(question.correctAnswer) : "",
+    hint: normalizeRichText(question.hint, ""),
   } as const;
 
   switch (question.type) {
@@ -121,25 +129,25 @@ function questionFromApi(question: Question): AssessmentBuilderQuestion {
         ...base,
         type: "MCQ_SINGLE",
         options: (question.options ?? []).map((o) => ({
-          id: o.id,
+          id: String(o.id),
           text: normalizeRichText(o.text, ""),
         })),
         correctAnswer:
-          typeof question.correctAnswer === "string"
-            ? question.correctAnswer
-            : "",
+          question.correctAnswer != null ? String(question.correctAnswer) : "",
       };
     case "MCQ_MULTIPLE":
       return {
         ...base,
         type: "MCQ_MULTIPLE",
         options: (question.options ?? []).map((o) => ({
-          id: o.id,
+          id: String(o.id),
           text: normalizeRichText(o.text, ""),
         })),
         correctAnswer: Array.isArray(question.correctAnswer)
-          ? question.correctAnswer
-          : [],
+          ? question.correctAnswer.map(String)
+          : question.correctAnswer != null
+            ? [String(question.correctAnswer)]
+            : [],
       };
     case "TRUE_FALSE":
       return {
@@ -264,6 +272,8 @@ function buildMaps(cId: number | null, lId: number | null, tId: number | null) {
 
 function toQuestionPayload(question: AssessmentBuilderQuestion) {
   return {
+    qId: question.addedFrom === 1 ? (question.serverId ?? null) : question.serverId ?? null,
+    addedFrom: question.addedFrom,
     questionText: question.questionText,
     explanation: question.explanation || null,
     hint: null,
@@ -334,7 +344,7 @@ function QuestionBankDialog({
 
   const questionsQuery = useGetAllQuestions(filters);
   const passagesQuery = useGetAllPassages(filters);
-
+  console.log("questionsQuery", questionsQuery.data?.data);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-4xl">
@@ -593,6 +603,7 @@ export function AssessmentEditorPage() {
       });
       return;
     }
+    console.log("question", question);
     replaceBuilderState(
       [...items, { id: question.id, kind: "QUESTION", question }],
       { kind: "QUESTION", questionId: question.id },
@@ -646,17 +657,11 @@ export function AssessmentEditorPage() {
       const savedContent = await saveContentMutation.mutateAsync({
         lId,
         tId,
-        standaloneQuestions: standaloneQuestions.map((q) => ({
-          qId: q.serverId ?? null,
-          ...toQuestionPayload(q),
-        })),
+        standaloneQuestions: standaloneQuestions.map((q) => toQuestionPayload(q)),
         passages: passages.map((p) => ({
           pId: p.serverId ?? null,
           ...toPassagePayload(p),
-          questions: p.questions.map((q) => ({
-            qId: q.serverId ?? null,
-            ...toQuestionPayload(q),
-          })),
+          questions: p.questions.map((q) => toQuestionPayload(q)),
         })),
       });
 

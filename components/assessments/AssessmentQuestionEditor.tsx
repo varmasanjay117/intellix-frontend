@@ -1,18 +1,11 @@
 "use client";
 
-import { Minus, Plus } from "lucide-react";
+import { Lock, Minus, Plus } from "lucide-react";
 
 import { RichTextEditor } from "@/components/shared/RichTextEditor/RichTextEditor";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 
 import { useAssessmentEditorStore } from "./builder/store";
 import type {
@@ -25,15 +18,6 @@ import type {
   AssessmentTrueFalse,
 } from "./builder/types";
 
-const QUESTION_TYPES = [
-  { value: "MCQ_SINGLE", label: "Single Correct" },
-  { value: "MCQ_MULTIPLE", label: "Multiple Correct" },
-  { value: "TRUE_FALSE", label: "True / False" },
-  { value: "FILL_BLANK", label: "Fill in the Blank" },
-  { value: "SHORT_ANSWER", label: "Short Answer" },
-  { value: "INTEGER", label: "Integer" },
-] as const;
-
 export function AssessmentQuestionEditor({
   question,
   passageId,
@@ -41,86 +25,224 @@ export function AssessmentQuestionEditor({
   question: AssessmentBuilderQuestion;
   passageId?: string;
 }) {
-  const updateQuestion = useAssessmentEditorStore((state) => state.updateQuestion);
-  const setQuestionType = useAssessmentEditorStore((state) => state.setQuestionType);
+  const updateQuestion = useAssessmentEditorStore(
+    (state) => state.updateQuestion,
+  );
 
-  const update = (updater: (current: AssessmentBuilderQuestion) => AssessmentBuilderQuestion) =>
-    updateQuestion(question.id, updater, passageId);
+  const update = (
+    updater: (current: AssessmentBuilderQuestion) => AssessmentBuilderQuestion,
+  ) => updateQuestion(question.id, updater, passageId);
+
+  const resequenceOptions = (
+    current: AssessmentMcqSingle | AssessmentMcqMultiple,
+    nextOptions: Array<{ id: string; text: string }>,
+  ) => {
+    const idMap = new Map<string, string>();
+    const normalizedOptions = nextOptions.map((option, index) => {
+      const nextId = String(index + 1);
+      idMap.set(option.id, nextId);
+      return { ...option, id: nextId };
+    });
+
+    if (current.type === "MCQ_SINGLE") {
+      return {
+        ...current,
+        options: normalizedOptions,
+        correctAnswer: idMap.get(current.correctAnswer) ?? "",
+      };
+    }
+
+    return {
+      ...current,
+      options: normalizedOptions,
+      correctAnswer: current.correctAnswer
+        .map((id) => idMap.get(id))
+        .filter((value): value is string => Boolean(value)),
+    };
+  };
+
+  // Bank-imported questions are locked from editing
+  if (question.addedFrom === 1) {
+    const lockedSingle =
+      question.type === "MCQ_SINGLE" ? (question as AssessmentMcqSingle) : null;
+    const lockedMultiple =
+      question.type === "MCQ_MULTIPLE"
+        ? (question as AssessmentMcqMultiple)
+        : null;
+    const lockedTrueFalse =
+      question.type === "TRUE_FALSE" ? (question as AssessmentTrueFalse) : null;
+    const lockedFillBlank =
+      question.type === "FILL_BLANK" ? (question as AssessmentFillBlank) : null;
+    const lockedShortOrInt =
+      question.type === "SHORT_ANSWER" || question.type === "INTEGER"
+        ? (question as AssessmentShortAnswer | AssessmentInteger)
+        : null;
+
+    return (
+      <div className="space-y-4 rounded-xl border border-border/60 bg-card p-5 shadow-xs">
+        {/* Lock banner */}
+        <div className="flex items-center gap-2.5 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          <Lock className="size-4 shrink-0" />
+          <span>
+            Imported from Question Bank — view only. Edit in the Question Bank
+            to make changes.
+          </span>
+        </div>
+
+        {/* Question text */}
+        <div>
+          <Label className="text-xs font-medium text-muted-foreground">
+            Question
+          </Label>
+          <div
+            className="prose prose-sm mt-2 rounded-lg border border-border/60 bg-muted/20 p-3 text-sm"
+            dangerouslySetInnerHTML={{ __html: question.questionText }}
+          />
+        </div>
+        {/* MCQ options */}
+        {lockedSingle || lockedMultiple ? (
+          <div>
+            <Label className="text-xs font-medium text-muted-foreground">
+              Options
+            </Label>
+            <div className="mt-2 space-y-2">
+              {(lockedSingle?.options ?? lockedMultiple?.options ?? []).map(
+                (option, idx) => {
+                  const isCorrect = lockedSingle
+                    ? lockedSingle.correctAnswer === option.id
+                    : (lockedMultiple?.correctAnswer ?? []).includes(option.id);
+                  return (
+                    <div
+                      key={option.id}
+                      className={`flex items-start gap-3 rounded-lg border px-4 py-2.5 text-sm ${
+                        isCorrect
+                          ? "border-green-300 bg-green-50 text-green-800"
+                          : "border-border/60 bg-muted/20"
+                      }`}
+                    >
+                      <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border text-[10px] font-bold">
+                        {String.fromCharCode(65 + idx)}
+                      </span>
+                      <span
+                        className="flex-1"
+                        dangerouslySetInnerHTML={{
+                          __html: option.text || `Option ${idx + 1}`,
+                        }}
+                      />
+                      {isCorrect && (
+                        <span className="shrink-0 text-[10px] font-bold uppercase tracking-wide text-green-600">
+                          Correct
+                        </span>
+                      )}
+                    </div>
+                  );
+                },
+              )}
+            </div>
+          </div>
+        ) : null}
+
+        {/* True / False */}
+        {lockedTrueFalse ? (
+          <div>
+            <Label className="text-xs font-medium text-muted-foreground">
+              Correct Answer
+            </Label>
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              {(["true", "false"] as const).map((val) => {
+                const isCorrect = lockedTrueFalse.correctAnswer === val;
+                return (
+                  <div
+                    key={val}
+                    className={`rounded-lg border px-4 py-3 text-sm font-medium capitalize ${
+                      isCorrect
+                        ? "border-green-300 bg-green-50 text-green-800"
+                        : "border-border/60 bg-muted/20 text-muted-foreground"
+                    }`}
+                  >
+                    {val}
+                    {isCorrect && (
+                      <span className="ml-2 text-[10px] font-bold uppercase tracking-wide text-green-600">
+                        ✓ Correct
+                      </span>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ) : null}
+
+        {/* Fill blank */}
+        {lockedFillBlank ? (
+          <div>
+            <Label className="text-xs font-medium text-muted-foreground">
+              Accepted Answers
+            </Label>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {lockedFillBlank.correctAnswer.map((ans, idx) => (
+                <span
+                  key={idx}
+                  className="rounded-full border border-green-300 bg-green-50 px-3 py-1 text-sm font-medium text-green-800"
+                >
+                  {ans}
+                </span>
+              ))}
+            </div>
+          </div>
+        ) : null}
+
+        {/* Short answer / Integer */}
+        {lockedShortOrInt ? (
+          <div>
+            <Label className="text-xs font-medium text-muted-foreground">
+              Correct Answer
+            </Label>
+            <div className="mt-2 rounded-lg border border-green-300 bg-green-50 px-4 py-2.5 text-sm font-medium text-green-800">
+              {lockedShortOrInt.correctAnswer}
+            </div>
+          </div>
+        ) : null}
+
+        {/* Explanation */}
+        {question.explanation ? (
+          <div>
+            <Label className="text-xs font-medium text-muted-foreground">
+              Explanation
+            </Label>
+            <div
+              className="prose prose-sm mt-2 rounded-lg border border-border/60 bg-muted/20 p-3 text-sm"
+              dangerouslySetInnerHTML={{ __html: question.explanation }}
+            />
+          </div>
+        ) : null}
+      </div>
+    );
+  }
 
   const singleQuestion =
     question.type === "MCQ_SINGLE" ? (question as AssessmentMcqSingle) : null;
   const multipleQuestion =
-    question.type === "MCQ_MULTIPLE" ? (question as AssessmentMcqMultiple) : null;
+    question.type === "MCQ_MULTIPLE"
+      ? (question as AssessmentMcqMultiple)
+      : null;
   const trueFalseQuestion =
     question.type === "TRUE_FALSE" ? (question as AssessmentTrueFalse) : null;
   const fillBlankQuestion =
     question.type === "FILL_BLANK" ? (question as AssessmentFillBlank) : null;
   const shortAnswerQuestion =
-    question.type === "SHORT_ANSWER" ? (question as AssessmentShortAnswer) : null;
+    question.type === "SHORT_ANSWER"
+      ? (question as AssessmentShortAnswer)
+      : null;
   const integerQuestion =
     question.type === "INTEGER" ? (question as AssessmentInteger) : null;
 
   return (
-    <div className="space-y-6 rounded-xl border border-border/60 bg-card p-6 shadow-xs">
-      <div className="grid gap-4 md:grid-cols-3">
-        <div>
-          <Label className="text-xs font-medium text-muted-foreground">Question Type</Label>
-          <Select
-            value={question.type}
-            onValueChange={(value) =>
-              setQuestionType(question.id, value as AssessmentBuilderQuestion["type"], passageId)
-            }
-          >
-            <SelectTrigger className="mt-2">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {QUESTION_TYPES.map((type) => (
-                <SelectItem key={type.value} value={type.value}>
-                  {type.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-
-        <div>
-          <Label className="text-xs font-medium text-muted-foreground">Difficulty</Label>
-          <Select
-            value={question.difficulty}
-            onValueChange={(value) =>
-              update((current) => ({ ...current, difficulty: value as typeof current.difficulty }))
-            }
-          >
-            <SelectTrigger className="mt-2">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="EASY">Easy</SelectItem>
-              <SelectItem value="MEDIUM">Medium</SelectItem>
-              <SelectItem value="HARD">Hard</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-
-        <div>
-          <Label className="text-xs font-medium text-muted-foreground">Marks</Label>
-          <Input
-            className="mt-2"
-            type="number"
-            value={question.marks}
-            onChange={(event) =>
-              update((current) => ({
-                ...current,
-                marks: Number(event.target.value) || 1,
-              }))
-            }
-          />
-        </div>
-      </div>
-
+    <div className="space-y-4 rounded-xl border border-border/60 bg-card p-5 shadow-xs">
       <div>
-        <Label className="text-xs font-medium text-muted-foreground">Question</Label>
+        <Label className="text-xs font-medium text-muted-foreground">
+          Question
+        </Label>
         <RichTextEditor
           value={question.questionText}
           onChange={(value) =>
@@ -129,7 +251,7 @@ export function AssessmentQuestionEditor({
               questionText: value,
             }))
           }
-          minHeight={220}
+          minHeight={140}
           className="mt-2"
           placeholder="Write the question..."
         />
@@ -138,18 +260,22 @@ export function AssessmentQuestionEditor({
       {singleQuestion || multipleQuestion ? (
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <Label className="text-xs font-medium text-muted-foreground">Options</Label>
+            <Label className="text-xs font-medium text-muted-foreground">
+              Options
+            </Label>
             <Button
               type="button"
               size="xs"
               variant="outline"
               onClick={() =>
                 update((current) => {
-                  const next = current as AssessmentMcqSingle | AssessmentMcqMultiple;
-                  return {
-                    ...next,
-                    options: [...next.options, { id: `option-${Date.now()}`, text: "" }],
-                  };
+                  const next = current as
+                    | AssessmentMcqSingle
+                    | AssessmentMcqMultiple;
+                  return resequenceOptions(next, [
+                    ...next.options,
+                    { id: String(next.options.length + 1), text: "" },
+                  ]);
                 })
               }
             >
@@ -159,96 +285,102 @@ export function AssessmentQuestionEditor({
           </div>
 
           <div className="space-y-3">
-            {(singleQuestion?.options ?? multipleQuestion?.options ?? []).map((option, index) => {
-              const checked =
-                singleQuestion
+            {(singleQuestion?.options ?? multipleQuestion?.options ?? []).map(
+              (option, index) => {
+                const checked = singleQuestion
                   ? singleQuestion.correctAnswer === option.id
                   : (multipleQuestion?.correctAnswer ?? []).includes(option.id);
 
-              return (
-                <div
-                  key={option.id}
-                  className="flex items-center gap-3 rounded-lg bg-muted/30 p-3"
-                >
-                  <input
-                    type={question.type === "MCQ_SINGLE" ? "radio" : "checkbox"}
-                    checked={checked}
-                    onChange={() =>
-                      update((current) => {
-                        if (current.type === "MCQ_SINGLE") {
-                          return { ...current, correctAnswer: option.id };
-                        }
-
-                        const nextCurrent = current as AssessmentMcqMultiple;
-                        const nextAnswers = nextCurrent.correctAnswer.includes(option.id)
-                          ? nextCurrent.correctAnswer.filter((item: string) => item !== option.id)
-                          : [...nextCurrent.correctAnswer, option.id];
-
-                        return { ...nextCurrent, correctAnswer: nextAnswers };
-                      })
-                    }
-                    className="h-4 w-4 accent-current"
-                  />
-                  <div className="flex-1">
-                    <RichTextEditor
-                      value={option.text}
-                      onChange={(value) =>
-                        update((current) => {
-                          const next = current as AssessmentMcqSingle | AssessmentMcqMultiple;
-                          return {
-                            ...next,
-                            options: next.options.map((item) =>
-                              item.id === option.id ? { ...item, text: value } : item,
-                            ),
-                          };
-                        })
+                return (
+                  <div
+                    key={option.id}
+                    className="flex items-center gap-3 rounded-lg bg-muted/30 p-3"
+                  >
+                    <input
+                      type={
+                        question.type === "MCQ_SINGLE" ? "radio" : "checkbox"
                       }
-                      minHeight={96}
-                      className="bg-background"
-                      placeholder={`Option ${index + 1}`}
-                      toolbarVisibility="focus"
-                    />
-                  </div>
-                  {(singleQuestion?.options.length ?? multipleQuestion?.options.length ?? 0) > 2 ? (
-                    <Button
-                      type="button"
-                      size="icon-xs"
-                      variant="ghost"
-                      onClick={() =>
+                      checked={checked}
+                      onChange={() =>
                         update((current) => {
-                          const next = current as AssessmentMcqSingle | AssessmentMcqMultiple;
-                          if (next.type === "MCQ_SINGLE") {
-                            return {
-                              ...next,
-                              options: next.options.filter((item) => item.id !== option.id),
-                              correctAnswer:
-                                next.correctAnswer === option.id ? "" : next.correctAnswer,
-                            };
+                          if (current.type === "MCQ_SINGLE") {
+                            return { ...current, correctAnswer: option.id };
                           }
 
-                          return {
-                            ...next,
-                            options: next.options.filter((item) => item.id !== option.id),
-                            correctAnswer: next.correctAnswer.filter(
-                              (item: string) => item !== option.id,
-                            ),
-                          };
+                          const nextCurrent = current as AssessmentMcqMultiple;
+                          const nextAnswers =
+                            nextCurrent.correctAnswer.includes(option.id)
+                              ? nextCurrent.correctAnswer.filter(
+                                  (item: string) => item !== option.id,
+                                )
+                              : [...nextCurrent.correctAnswer, option.id];
+
+                          return { ...nextCurrent, correctAnswer: nextAnswers };
                         })
                       }
-                    >
-                      <Minus />
-                    </Button>
-                  ) : null}
-                </div>
-              );
-            })}
+                      className="h-4 w-4 accent-current"
+                    />
+                    <div className="flex-1">
+                      <RichTextEditor
+                        value={option.text}
+                        onChange={(value) =>
+                          update((current) => {
+                            const next = current as
+                              | AssessmentMcqSingle
+                              | AssessmentMcqMultiple;
+                            return resequenceOptions(
+                              next,
+                              next.options.map((item) =>
+                                item.id === option.id
+                                  ? { ...item, text: value }
+                                  : item,
+                              ),
+                            );
+                          })
+                        }
+                        minHeight={96}
+                        className="bg-background"
+                        placeholder={`Option ${index + 1}`}
+                        toolbarVisibility="focus"
+                      />
+                    </div>
+                    {(singleQuestion?.options.length ??
+                      multipleQuestion?.options.length ??
+                      0) > 2 ? (
+                      <Button
+                        type="button"
+                        size="icon-xs"
+                        variant="ghost"
+                        onClick={() =>
+                          update((current) => {
+                            const next = current as
+                              | AssessmentMcqSingle
+                              | AssessmentMcqMultiple;
+                            return resequenceOptions(
+                              next,
+                              next.options.filter(
+                                (item) => item.id !== option.id,
+                              ),
+                            );
+                          })
+                        }
+                      >
+                        <Minus />
+                      </Button>
+                    ) : null}
+                  </div>
+                );
+              },
+            )}
           </div>
         </div>
       ) : null}
 
       {trueFalseQuestion ? (
         <div className="space-y-3">
-          <Label className="text-xs font-medium text-muted-foreground">Correct Answer</Label>
+          <Label className="text-xs font-medium text-muted-foreground">
+            Correct Answer
+          </Label>
           <div className="grid gap-3 sm:grid-cols-2">
             {[
               { value: "true", label: "True" },
@@ -279,7 +411,9 @@ export function AssessmentQuestionEditor({
       {fillBlankQuestion ? (
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <Label className="text-xs font-medium text-muted-foreground">Accepted Answers</Label>
+            <Label className="text-xs font-medium text-muted-foreground">
+              Accepted Answers
+            </Label>
             <Button
               type="button"
               size="xs"
@@ -301,7 +435,10 @@ export function AssessmentQuestionEditor({
 
           <div className="space-y-3">
             {fillBlankQuestion.correctAnswer.map((answer, index) => (
-              <div key={`${fillBlankQuestion.id}-blank-${index}`} className="flex items-center gap-3">
+              <div
+                key={`${fillBlankQuestion.id}-blank-${index}`}
+                className="flex items-center gap-3"
+              >
                 <Input
                   value={answer}
                   onChange={(event) =>
@@ -309,8 +446,9 @@ export function AssessmentQuestionEditor({
                       const next = current as AssessmentFillBlank;
                       return {
                         ...next,
-                        correctAnswer: next.correctAnswer.map((item: string, itemIndex: number) =>
-                          itemIndex === index ? event.target.value : item,
+                        correctAnswer: next.correctAnswer.map(
+                          (item: string, itemIndex: number) =>
+                            itemIndex === index ? event.target.value : item,
                         ),
                       };
                     })
@@ -328,7 +466,8 @@ export function AssessmentQuestionEditor({
                         return {
                           ...next,
                           correctAnswer: next.correctAnswer.filter(
-                            (_: string, itemIndex: number) => itemIndex !== index,
+                            (_: string, itemIndex: number) =>
+                              itemIndex !== index,
                           ),
                         };
                       })
@@ -351,7 +490,11 @@ export function AssessmentQuestionEditor({
           <Input
             className="mt-2"
             type={integerQuestion ? "number" : "text"}
-            value={shortAnswerQuestion?.correctAnswer ?? integerQuestion?.correctAnswer ?? ""}
+            value={
+              shortAnswerQuestion?.correctAnswer ??
+              integerQuestion?.correctAnswer ??
+              ""
+            }
             onChange={(event) =>
               update((current) => ({
                 ...(current as AssessmentShortAnswer | AssessmentInteger),
@@ -366,7 +509,9 @@ export function AssessmentQuestionEditor({
       ) : null}
 
       <div>
-        <Label className="text-xs font-medium text-muted-foreground">Explanation</Label>
+        <Label className="text-xs font-medium text-muted-foreground">
+          Explanation
+        </Label>
         <RichTextEditor
           value={question.explanation}
           onChange={(value) =>
@@ -375,7 +520,7 @@ export function AssessmentQuestionEditor({
               explanation: value,
             }))
           }
-          minHeight={160}
+          minHeight={100}
           className="mt-2"
           placeholder="Explain the answer..."
         />
