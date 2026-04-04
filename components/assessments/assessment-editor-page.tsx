@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ChevronLeft } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, Search } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { toast } from "sonner";
 
 import { questionApi } from "@/api/question.api";
@@ -25,22 +26,15 @@ import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogFooter,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
-  useGetAllPassages,
-  useGetAllQuestions,
+  useInfinitePassages,
+  useInfiniteQuestions,
   useGetCoursesForFilter,
   useGetLevelsForFilter,
   useGetTopicsForFilter,
@@ -51,42 +45,13 @@ import {
   useGetFullTest,
   useUpdateFullTest,
 } from "@/services/test.service";
-import type {
-  Passage,
-  Question,
-  QuestionBankFilters,
-} from "@/types/question.types";
+import type { Passage, Question } from "@/types/question.types";
 import type { SaveFullTestInput, TestStatus } from "@/types/test.types";
 
 import { BuilderStep } from "./BuilderStep";
 import { PublishStep } from "./PublishStep";
 import type { SectionForm, SetupForm } from "./types";
 import { defaultSection, defaultSetup } from "./types";
-
-// ─── constants ────────────────────────────────────────────────────────────────
-
-const defaultFilters: QuestionBankFilters = {
-  mode: "QUESTIONS",
-  search: "",
-  typeFilter: null,
-  cId: null,
-  lId: null,
-  tId: null,
-  contentTypes: [],
-  difficulty: [],
-  bloomsLevel: [],
-  status: [],
-  questionTypes: [],
-  marksMin: null,
-  marksMax: null,
-  isPremium: false,
-  hasPassage: false,
-  dateFrom: null,
-  dateTo: null,
-  view: "grid",
-  page: 1,
-  limit: 8,
-};
 
 // ─── helpers ──────────────────────────────────────────────────────────────────
 
@@ -324,121 +289,369 @@ function toIsoDateTime(value: string) {
 
 // ─── QuestionBankDialog ───────────────────────────────────────────────────────
 
+const Q_TYPE_LABELS: Record<string, string> = {
+  MCQ_SINGLE: "MCQ",
+  MCQ_MULTIPLE: "Multi",
+  TRUE_FALSE: "T/F",
+  FILL_BLANK: "Fill",
+  SHORT_ANSWER: "Short",
+  INTEGER: "Integer",
+};
+
+function DifficultyBadge({ difficulty }: { difficulty: string }) {
+  return (
+    <span
+      className={cn(
+        "inline-flex rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide",
+        difficulty === "EASY" && "border-emerald-200 bg-emerald-100 text-emerald-700",
+        difficulty === "MEDIUM" && "border-amber-200 bg-amber-100 text-amber-700",
+        difficulty === "HARD" && "border-red-200 bg-red-100 text-red-700",
+        !["EASY", "MEDIUM", "HARD"].includes(difficulty) &&
+          "border-border bg-muted text-muted-foreground",
+      )}
+    >
+      {difficulty}
+    </span>
+  );
+}
+
 function QuestionBankDialog({
   open,
   onOpenChange,
-  onAddQuestion,
-  onAddPassage,
+  onAddQuestions,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onAddQuestion: (question: AssessmentBuilderQuestion) => void;
-  onAddPassage: (passage: AssessmentBuilderPassage) => void;
+  onAddQuestions: (questions: AssessmentBuilderQuestion[]) => void;
 }) {
   const [tab, setTab] = useState<"QUESTIONS" | "PASSAGES">("QUESTIONS");
   const [search, setSearch] = useState("");
-  const filters = useMemo<QuestionBankFilters>(
-    () => ({ ...defaultFilters, mode: tab, search }),
-    [search, tab],
-  );
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [selected, setSelected] = useState<Map<number, AssessmentBuilderQuestion>>(new Map());
+  const [expandedPassages, setExpandedPassages] = useState<Set<number>>(new Set());
+  const [passageChildren, setPassageChildren] = useState<Map<number, Question[]>>(new Map());
+  const [loadingPassages, setLoadingPassages] = useState<Set<number>>(new Set());
+  const sentinelRef = useRef<HTMLDivElement>(null);
 
-  const questionsQuery = useGetAllQuestions(filters);
-  const passagesQuery = useGetAllPassages(filters);
-  console.log("questionsQuery", questionsQuery.data?.data);
+  // Debounce search
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedSearch(search), 300);
+    return () => clearTimeout(t);
+  }, [search]);
+
+  // Reset on close
+  useEffect(() => {
+    if (!open) {
+      setSelected(new Map());
+      setExpandedPassages(new Set());
+      setSearch("");
+    }
+  }, [open]);
+
+  const questionsQuery = useInfiniteQuestions(debouncedSearch, open && tab === "QUESTIONS");
+  const passagesQuery = useInfinitePassages(debouncedSearch, open && tab === "PASSAGES");
+
+  const allQuestions = useMemo(() => {
+    const seen = new Set<number>();
+    return (questionsQuery.data?.pages.flatMap((p) => p.data.data) ?? []).filter((q) => {
+      if (seen.has(q.qId)) return false;
+      seen.add(q.qId);
+      return true;
+    });
+  }, [questionsQuery.data]);
+
+  const allPassages = useMemo(() => {
+    const seen = new Set<number>();
+    return (passagesQuery.data?.pages.flatMap((p) => p.data.data) ?? []).filter((p) => {
+      if (seen.has(p.pId)) return false;
+      seen.add(p.pId);
+      return true;
+    });
+  }, [passagesQuery.data]);
+
+  // Infinite scroll sentinel
+  useEffect(() => {
+    const el = sentinelRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries[0].isIntersecting) return;
+        if (tab === "QUESTIONS" && questionsQuery.hasNextPage && !questionsQuery.isFetchingNextPage) {
+          void questionsQuery.fetchNextPage();
+        }
+        if (tab === "PASSAGES" && passagesQuery.hasNextPage && !passagesQuery.isFetchingNextPage) {
+          void passagesQuery.fetchNextPage();
+        }
+      },
+      { threshold: 0.1 },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [tab, questionsQuery, passagesQuery]);
+
+  const toggleQuestion = (q: Question) => {
+    setSelected((prev) => {
+      const next = new Map(prev);
+      if (next.has(q.qId)) {
+        next.delete(q.qId);
+      } else {
+        next.set(q.qId, questionFromApi(q));
+      }
+      return next;
+    });
+  };
+
+  const togglePassageExpand = async (p: Passage) => {
+    const isOpen = expandedPassages.has(p.pId);
+    setExpandedPassages((prev) => {
+      const n = new Set(prev);
+      isOpen ? n.delete(p.pId) : n.add(p.pId);
+      return n;
+    });
+    if (!isOpen && !passageChildren.has(p.pId)) {
+      setLoadingPassages((prev) => new Set([...prev, p.pId]));
+      try {
+        const res = await questionApi.getPassageById(p.pId);
+        setPassageChildren((prev) => new Map([...prev, [p.pId, res.data.data.questions ?? []]]));
+      } finally {
+        setLoadingPassages((prev) => {
+          const n = new Set(prev);
+          n.delete(p.pId);
+          return n;
+        });
+      }
+    }
+  };
+
+  const handleAdd = () => {
+    const questions = [...selected.values()];
+    if (!questions.length) return;
+    onAddQuestions(questions);
+    setSelected(new Map());
+    onOpenChange(false);
+  };
+
+  const activeQuery = tab === "QUESTIONS" ? questionsQuery : passagesQuery;
+  const selectedCount = selected.size;
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl">
-        <DialogHeader>
-          <DialogTitle>Add from question bank</DialogTitle>
-          <DialogDescription>
-            Pick standalone questions or full passages and add them into this
-            assessment.
-          </DialogDescription>
+      <DialogContent className="flex max-h-[82vh] max-w-4xl flex-col gap-0 overflow-hidden p-0">
+        {/* Header */}
+        <DialogHeader className="flex-row items-center gap-3 border-b border-border/60 px-5 py-4 space-y-0">
+          <div className="flex-1">
+            <DialogTitle className="text-base font-semibold">Question Bank</DialogTitle>
+            <DialogDescription className="mt-0.5 text-xs">
+              Select questions and click &ldquo;Add to Assessment&rdquo;
+            </DialogDescription>
+          </div>
+          <Button size="sm" disabled={selectedCount === 0} onClick={handleAdd}>
+            Add{selectedCount > 0 ? ` ${selectedCount}` : ""} to Assessment
+          </Button>
         </DialogHeader>
-        <div className="flex flex-col gap-4">
+
+        {/* Toolbar */}
+        <div className="flex shrink-0 items-center gap-3 border-b border-border/60 px-5 py-3">
           <Tabs
             value={tab}
-            onValueChange={(v) => setTab(v as "QUESTIONS" | "PASSAGES")}
+            onValueChange={(v) => {
+              setTab(v as typeof tab);
+              setSelected(new Map());
+            }}
           >
-            <TabsList>
-              <TabsTrigger value="QUESTIONS">Questions</TabsTrigger>
-              <TabsTrigger value="PASSAGES">Passages</TabsTrigger>
+            <TabsList className="h-8">
+              <TabsTrigger value="QUESTIONS" className="px-3 text-xs">
+                Questions
+              </TabsTrigger>
+              <TabsTrigger value="PASSAGES" className="px-3 text-xs">
+                Passages
+              </TabsTrigger>
             </TabsList>
           </Tabs>
-          <Input
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder={`Search ${tab === "QUESTIONS" ? "questions" : "passages"}`}
-          />
-          <div className="grid max-h-105 gap-3 overflow-y-auto pr-1 md:grid-cols-2">
-            {tab === "QUESTIONS"
-              ? (questionsQuery.data?.data ?? []).map((question) => (
-                  <Card key={question.qId}>
-                    <CardHeader>
-                      <Badge variant="secondary" className="w-fit">
-                        {question.type}
-                      </Badge>
-                      <CardTitle className="text-base">
-                        {stripHtmlContent(question.questionText) ||
-                          "Untitled question"}
-                      </CardTitle>
-                      <CardDescription>
-                        {question.difficulty} • {question.marks} mark
-                        {question.marks !== 1 ? "s" : ""}
-                      </CardDescription>
-                    </CardHeader>
-                    <CardContent className="flex justify-end">
-                      <Button
-                        size="sm"
-                        onClick={() => {
-                          onAddQuestion(questionFromApi(question));
-                          onOpenChange(false);
-                        }}
-                      >
-                        Add
-                      </Button>
-                    </CardContent>
-                  </Card>
-                ))
-              : (passagesQuery.data?.data ?? []).map((passage) => (
-                  <Card key={passage.pId}>
-                    <CardHeader>
-                      <Badge variant="secondary" className="w-fit">
-                        Passage
-                      </Badge>
-                      <CardTitle className="text-base">
-                        {passage.title ||
-                          stripHtmlContent(passage.content) ||
-                          "Untitled passage"}
-                      </CardTitle>
-                      <CardDescription>
-                        {passage.childCount ?? 0} question
-                        {(passage.childCount ?? 0) !== 1 ? "s" : ""}
-                      </CardDescription>
-                    </CardHeader>
-                    <CardContent className="flex justify-end">
-                      <Button
-                        size="sm"
-                        onClick={async () => {
-                          const res = await questionApi.getPassageById(
-                            passage.pId,
-                          );
-                          onAddPassage(passageFromApi(res.data.data));
-                          onOpenChange(false);
-                        }}
-                      >
-                        Add
-                      </Button>
-                    </CardContent>
-                  </Card>
-                ))}
+          <div className="relative flex-1">
+            <Search className="absolute left-2.5 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder={tab === "QUESTIONS" ? "Search questions…" : "Search passages…"}
+              className="h-8 pl-8 text-sm"
+            />
           </div>
+          {selectedCount > 0 && (
+            <span className="shrink-0 text-xs text-muted-foreground">
+              {selectedCount} selected
+            </span>
+          )}
         </div>
-        <DialogFooter>
-          <Button variant="ghost" onClick={() => onOpenChange(false)}>
-            Close
-          </Button>
-        </DialogFooter>
+
+        {/* Table */}
+        <div className="flex-1 overflow-y-auto">
+          <table className="w-full text-sm">
+            <thead className="sticky top-0 z-10 border-b border-border/60 bg-background">
+              <tr>
+                <th className="w-10 px-4 py-2.5" />
+                <th className="px-3 py-2.5 text-left text-xs font-semibold text-muted-foreground">
+                  Question
+                </th>
+                <th className="w-24 px-3 py-2.5 text-left text-xs font-semibold text-muted-foreground">
+                  Type
+                </th>
+                <th className="w-28 px-3 py-2.5 text-left text-xs font-semibold text-muted-foreground">
+                  Difficulty
+                </th>
+                <th className="w-16 px-3 py-2.5 text-right text-xs font-semibold text-muted-foreground">
+                  Marks
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {/* ── Questions tab ── */}
+              {tab === "QUESTIONS" &&
+                allQuestions.map((q) => (
+                  <tr
+                    key={q.qId}
+                    className="cursor-pointer border-b border-border/40 hover:bg-muted/40"
+                    onClick={() => toggleQuestion(q)}
+                  >
+                    <td
+                      className="px-4 py-2.5"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <Checkbox
+                        checked={selected.has(q.qId)}
+                        onCheckedChange={() => toggleQuestion(q)}
+                      />
+                    </td>
+                    <td className="px-3 py-2.5">
+                      <span className="line-clamp-2 text-xs leading-relaxed">
+                        {stripHtmlContent(q.questionText) || "Untitled question"}
+                      </span>
+                    </td>
+                    <td className="px-3 py-2.5">
+                      <Badge variant="secondary" className="text-[10px]">
+                        {Q_TYPE_LABELS[q.type] ?? q.type}
+                      </Badge>
+                    </td>
+                    <td className="px-3 py-2.5">
+                      <DifficultyBadge difficulty={q.difficulty} />
+                    </td>
+                    <td className="px-3 py-2.5 text-right text-xs font-medium">
+                      {q.marks}
+                    </td>
+                  </tr>
+                ))}
+
+              {/* ── Passages tab ── */}
+              {tab === "PASSAGES" &&
+                allPassages.map((p) => (
+                  <Fragment key={p.pId}>
+                    {/* Passage header row */}
+                    <tr
+                      className="cursor-pointer border-b border-border/40 bg-muted/20 hover:bg-muted/30"
+                      onClick={() => void togglePassageExpand(p)}
+                    >
+                      <td className="px-4 py-2.5 text-center">
+                        {expandedPassages.has(p.pId) ? (
+                          <ChevronDown className="size-4 text-muted-foreground" />
+                        ) : (
+                          <ChevronRight className="size-4 text-muted-foreground" />
+                        )}
+                      </td>
+                      <td className="px-3 py-2.5">
+                        <span className="text-xs font-medium">
+                          {p.title || stripHtmlContent(p.content) || "Untitled passage"}
+                        </span>
+                        <span className="ml-2 text-[10px] text-muted-foreground">
+                          {p.childCount ?? 0} question{(p.childCount ?? 0) !== 1 ? "s" : ""} — expand to select
+                        </span>
+                      </td>
+                      <td className="px-3 py-2.5">
+                        <Badge variant="outline" className="text-[10px]">
+                          Passage
+                        </Badge>
+                      </td>
+                      <td className="px-3 py-2.5 text-xs text-muted-foreground">—</td>
+                      <td className="px-3 py-2.5 text-right text-xs font-medium">
+                        {p.totalMarks ?? "—"}
+                      </td>
+                    </tr>
+
+                    {/* Child question rows */}
+                    {expandedPassages.has(p.pId) &&
+                      (loadingPassages.has(p.pId) ? (
+                        <tr>
+                          <td
+                            colSpan={5}
+                            className="py-3 text-center text-xs text-muted-foreground"
+                          >
+                            Loading questions…
+                          </td>
+                        </tr>
+                      ) : (
+                        (passageChildren.get(p.pId) ?? []).map((q) => (
+                          <tr
+                            key={q.qId}
+                            className="cursor-pointer border-b border-border/40 bg-muted/5 hover:bg-muted/30"
+                            onClick={() => toggleQuestion(q)}
+                          >
+                            <td
+                              className="py-2.5 pl-10 pr-3"
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              <Checkbox
+                                checked={selected.has(q.qId)}
+                                onCheckedChange={() => toggleQuestion(q)}
+                              />
+                            </td>
+                            <td className="px-3 py-2.5">
+                              <span className="line-clamp-2 text-xs leading-relaxed">
+                                {stripHtmlContent(q.questionText) || "Untitled question"}
+                              </span>
+                            </td>
+                            <td className="px-3 py-2.5">
+                              <Badge variant="secondary" className="text-[10px]">
+                                {Q_TYPE_LABELS[q.type] ?? q.type}
+                              </Badge>
+                            </td>
+                            <td className="px-3 py-2.5">
+                              <DifficultyBadge difficulty={q.difficulty} />
+                            </td>
+                            <td className="px-3 py-2.5 text-right text-xs font-medium">
+                              {q.marks}
+                            </td>
+                          </tr>
+                        ))
+                      ))}
+                  </Fragment>
+                ))}
+            </tbody>
+          </table>
+
+          {/* Loading first page */}
+          {activeQuery.isLoading && (
+            <div className="flex items-center justify-center py-12 text-xs text-muted-foreground">
+              Loading…
+            </div>
+          )}
+
+          {/* Empty state */}
+          {!activeQuery.isLoading &&
+            (tab === "QUESTIONS" ? allQuestions : allPassages).length === 0 && (
+              <div className="flex items-center justify-center py-12 text-xs text-muted-foreground">
+                No {tab === "QUESTIONS" ? "questions" : "passages"} found
+              </div>
+            )}
+
+          {/* Infinite scroll sentinel */}
+          <div ref={sentinelRef} className="h-px" />
+
+          {/* Fetching next page */}
+          {activeQuery.isFetchingNextPage && (
+            <div className="flex items-center justify-center py-3 text-xs text-muted-foreground">
+              Loading more…
+            </div>
+          )}
+        </div>
       </DialogContent>
     </Dialog>
   );
@@ -463,8 +676,6 @@ export function AssessmentEditorPage() {
 
   const items = useAssessmentEditorStore((s) => s.items);
   const selected = useAssessmentEditorStore((s) => s.selected);
-  const updatePassage = useAssessmentEditorStore((s) => s.updatePassage);
-  const selectNode = useAssessmentEditorStore((s) => s.selectNode);
   const replaceBuilderState = useAssessmentEditorStore((s) => s.replaceState);
 
   const fullTestQuery = useGetFullTest(testId, mode === "update" && !!testId);
@@ -589,31 +800,16 @@ export function AssessmentEditorPage() {
     ) : null;
   }, [passages, selected, standaloneQuestions]);
 
-  const addBankQuestion = (question: AssessmentBuilderQuestion) => {
-    if (selected?.kind === "PASSAGE" || selected?.kind === "PASSAGE_QUESTION") {
-      const passageId = selected.passageId;
-      updatePassage(passageId, (p) => ({
-        ...p,
-        questions: [...p.questions, question],
-      }));
-      selectNode({
-        kind: "PASSAGE_QUESTION",
-        passageId,
-        questionId: question.id,
-      });
-      return;
-    }
-    console.log("question", question);
+  const addBankQuestions = (questions: AssessmentBuilderQuestion[]) => {
+    if (!questions.length) return;
+    const newItems = questions.map((q) => ({
+      id: q.id,
+      kind: "QUESTION" as const,
+      question: q,
+    }));
     replaceBuilderState(
-      [...items, { id: question.id, kind: "QUESTION", question }],
-      { kind: "QUESTION", questionId: question.id },
-    );
-  };
-
-  const addBankPassage = (passage: AssessmentBuilderPassage) => {
-    replaceBuilderState(
-      [...items, { id: passage.id, kind: "PASSAGE", passage }],
-      { kind: "PASSAGE", passageId: passage.id },
+      [...items, ...newItems],
+      { kind: "QUESTION", questionId: newItems[0].question.id },
     );
   };
 
@@ -763,8 +959,7 @@ export function AssessmentEditorPage() {
       <QuestionBankDialog
         open={questionBankOpen}
         onOpenChange={setQuestionBankOpen}
-        onAddQuestion={addBankQuestion}
-        onAddPassage={addBankPassage}
+        onAddQuestions={addBankQuestions}
       />
 
       {/* ── Top header ── */}

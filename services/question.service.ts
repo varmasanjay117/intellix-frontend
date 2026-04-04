@@ -1,4 +1,4 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { questionApi } from "@/api/question.api";
 import { levelApi } from "@/api/level.api";
 import { topicApi } from "@/api/topic.api";
@@ -71,6 +71,46 @@ function normalizePassageParams(filters: QuestionBankFilters) {
   if (filters.dateTo) params.dateTo = filters.dateTo;
 
   return params;
+}
+
+export function useInfiniteQuestions(search: string, enabled: boolean) {
+  return useInfiniteQuery({
+    queryKey: ["questions", "infinite", search],
+    queryFn: ({ pageParam }) =>
+      questionApi.getAllQuestions({
+        page: pageParam as number,
+        limit: 20,
+        standalone: true,
+        includeOptions: true,
+        includeAnswer: true,
+        includeExplanation: true,
+        ...(search.trim() ? { q: search.trim() } : {}),
+      }),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) => {
+      const p = lastPage.data.pagination;
+      return p.hasNext ? p.page + 1 : undefined;
+    },
+    enabled,
+  });
+}
+
+export function useInfinitePassages(search: string, enabled: boolean) {
+  return useInfiniteQuery({
+    queryKey: ["passages", "infinite", search],
+    queryFn: ({ pageParam }) =>
+      questionApi.getAllPassages({
+        page: pageParam as number,
+        limit: 20,
+        ...(search.trim() ? { q: search.trim() } : {}),
+      }),
+    initialPageParam: 1,
+    getNextPageParam: (lastPage) => {
+      const p = lastPage.data.pagination;
+      return p.hasNext ? p.page + 1 : undefined;
+    },
+    enabled,
+  });
 }
 
 export function useGetAllQuestions(filters: QuestionBankFilters) {
