@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { Grid2X2, List, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { Eye, Grid2X2, List, Pencil, Plus, Search, Share2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -31,6 +31,7 @@ import type {
   TestType,
   TestVisibility,
 } from "@/types/test.types";
+import { AssessmentPreviewModal } from "@/components/assessments/AssessmentPreviewModal";
 
 const typeOptions: Array<TestType | "ALL"> = [
   "ALL",
@@ -95,9 +96,11 @@ function complexityColor(level: Complexity) {
 function AssessmentCard({
   test,
   onDelete,
+  onPreview,
 }: {
   test: TestListItem;
   onDelete: (id: number) => void;
+  onPreview: (id: number) => void;
 }) {
   const complexity = deriveComplexity(test);
   const tags = deriveTags(test);
@@ -120,6 +123,14 @@ function AssessmentCard({
           ))}
         </div>
         <div className="flex items-center gap-1 shrink-0">
+          <button
+            type="button"
+            onClick={() => onPreview(test.testId)}
+            className="flex h-7 w-7 cursor-pointer items-center justify-center text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+            aria-label={`Preview ${test.title}`}
+          >
+            <Eye className="h-3.5 w-3.5" />
+          </button>
           <Link
             href={`/assessments/add-update?testId=${test.testId}&mode=update`}
             className="flex h-7 w-7 cursor-pointer items-center justify-center text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
@@ -135,6 +146,23 @@ function AssessmentCard({
           >
             <Trash2 className="h-3.5 w-3.5" />
           </button>
+          {test.type === "LIVE" &&
+            test.status === "PUBLISHED" &&
+            test.visibility === "PUBLIC" && (
+              <button
+                type="button"
+                onClick={() => {
+                  const url = `${window.location.origin}/live-assessment/${test.testId}`;
+                  navigator.clipboard
+                    .writeText(url)
+                    .then(() => toast.success("Live link copied to clipboard!"));
+                }}
+                className="flex h-7 w-7 cursor-pointer items-center justify-center text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+                aria-label={`Share ${test.title}`}
+              >
+                <Share2 className="h-3.5 w-3.5" />
+              </button>
+            )}
         </div>
       </div>
 
@@ -180,6 +208,7 @@ export function AssessmentsPage() {
   const [visibility, setVisibility] = useState<TestVisibility | "ALL">("ALL");
   const [page, setPage] = useState(1);
   const [view, setView] = useState<"grid" | "list">("grid");
+  const [previewTestId, setPreviewTestId] = useState<number | null>(null);
 
   const query = useMemo(
     () => ({
@@ -326,6 +355,7 @@ export function AssessmentsPage() {
               key={test.testId}
               test={test}
               onDelete={handleDelete}
+              onPreview={setPreviewTestId}
             />
           ))}
         </div>
@@ -359,6 +389,14 @@ export function AssessmentsPage() {
                 <TableCell>{formatDate(test.createdAt)}</TableCell>
                 <TableCell className="text-right">
                   <div className="flex justify-end gap-1.5">
+                    <Button
+                      size="icon-sm"
+                      variant="outline"
+                      onClick={() => setPreviewTestId(test.testId)}
+                      aria-label="Preview"
+                    >
+                      <Eye />
+                    </Button>
                     <Button asChild size="sm" variant="outline">
                       <Link
                         href={`/assessments/add-update?testId=${test.testId}&mode=update`}
@@ -374,6 +412,25 @@ export function AssessmentsPage() {
                     >
                       <Trash2 />
                     </Button>
+                    {test.type === "LIVE" &&
+                      test.status === "PUBLISHED" &&
+                      test.visibility === "PUBLIC" && (
+                        <Button
+                          size="icon-sm"
+                          variant="outline"
+                          onClick={() => {
+                            const url = `${window.location.origin}/live-assessment/${test.testId}`;
+                            navigator.clipboard
+                              .writeText(url)
+                              .then(() =>
+                                toast.success("Live link copied to clipboard!"),
+                              );
+                          }}
+                          aria-label="Share live assessment"
+                        >
+                          <Share2 />
+                        </Button>
+                      )}
                   </div>
                 </TableCell>
               </TableRow>
@@ -407,6 +464,13 @@ export function AssessmentsPage() {
           </Button>
         </div>
       </div>
+
+      {/* Assessment Preview Modal */}
+      <AssessmentPreviewModal
+        testId={previewTestId}
+        open={previewTestId !== null}
+        onClose={() => setPreviewTestId(null)}
+      />
     </div>
   );
 }

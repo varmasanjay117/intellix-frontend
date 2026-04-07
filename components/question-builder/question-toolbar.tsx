@@ -1,5 +1,6 @@
 import { GripVertical } from "lucide-react";
 import { QuestionTypeSelector } from "@/components/question-builder/question-type-selector";
+import { ExampleQuestionPanel } from "@/components/question-builder/example-question-panel";
 import type {
   BloomsLevel,
   DifficultyLevel,
@@ -71,6 +72,7 @@ export function QuestionToolbar({
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div className="flex flex-wrap items-end gap-4">
+
         <FieldWrapper label="Question Type">
           <QuestionTypeSelector value={type} onChange={onTypeChange} />
         </FieldWrapper>
@@ -142,6 +144,8 @@ export function QuestionToolbar({
           </Select>
         </FieldWrapper>
       </div>
+
+      <ExampleQuestionPanel />
     </div>
   );
 }
