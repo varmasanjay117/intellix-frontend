@@ -22,6 +22,8 @@ import {
   useDashboardTodayActivity,
   useDashboardUserReport,
 } from "@/services/dashboard.service";
+import { useGetUserPoints } from "@/services/user.service";
+import { PointsOverview } from "./points-overview";
 
 function OverviewCardsSkeleton() {
   return (
@@ -87,6 +89,7 @@ export function DashboardPage() {
 
   const overviewQuery = useDashboardOverview();
   const activityQuery = useDashboardTodayActivity();
+  const pointsQuery = useGetUserPoints(user?.id ?? "");
 
   const isAdmin = useMemo(() => {
     const roleName = overviewQuery.data?.role ?? user?.roleName ?? "";
@@ -182,6 +185,11 @@ export function DashboardPage() {
           </div>
         )}
       </section>
+
+      <PointsOverview
+        data={pointsQuery.data}
+        isLoading={pointsQuery.isLoading}
+      />
 
       {isAdmin ? (
         <section className="space-y-4">

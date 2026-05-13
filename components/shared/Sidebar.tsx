@@ -15,6 +15,7 @@ import {
   UserGroupIcon,
   File02Icon,
   Package01Icon,
+  Award05Icon,
 } from "@hugeicons/core-free-icons";
 import { cn } from "@/lib/utils";
 import { useAuthStore } from "@/store/auth.store";
@@ -27,6 +28,7 @@ const navItems = [
   { label: "Assessments", href: "/assessments", icon: File02Icon },
   { label: "Products", href: "/products", icon: Package01Icon },
   { label: "Users", href: "/users", icon: UserGroupIcon },
+  { label: "Leaderboard", href: "/leaderboard", icon: Award05Icon, adminOnly: true },
   { label: "Settings", href: "/settings", icon: Settings01Icon },
 ];
 
@@ -37,6 +39,7 @@ export function Sidebar() {
   const logoutMutation = useLogout();
 
   const displayName = user?.name || "User";
+  const isAdmin = user?.roleName?.toLowerCase() === "admin";
   const displayRole = user?.roleName
     ? user.roleName.charAt(0).toUpperCase() + user.roleName.slice(1)
     : "Member";
@@ -84,7 +87,9 @@ export function Sidebar() {
         >
           Menu
         </p>
-        {navItems.map((item) => {
+        {navItems
+          .filter((item) => !item.adminOnly || isAdmin)
+          .map((item) => {
           const active = isActive(item.href);
           return (
             <Link

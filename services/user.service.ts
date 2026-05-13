@@ -5,6 +5,8 @@ import { CreateUserInput, UpdateUserInput } from "@/schemas/user.schema";
 export const userKeys = {
   all: ["users"] as const,
   detail: (id: string) => ["users", id] as const,
+  points: (id: string) => ["users", id, "points"] as const,
+  leaderboard: ["leaderboard"] as const,
   roles: ["user-roles"] as const,
 };
 
@@ -22,6 +24,23 @@ export function useGetUserById(id: string) {
     queryFn: () => userApi.getById(id),
     select: (res) => res.data.data,
     enabled: !!id,
+  });
+}
+
+export function useGetUserPoints(id: string) {
+  return useQuery({
+    queryKey: userKeys.points(id),
+    queryFn: () => userApi.getPoints(id),
+    select: (res) => res.data.data,
+    enabled: !!id,
+  });
+}
+
+export function useGetLeaderboard() {
+  return useQuery({
+    queryKey: userKeys.leaderboard,
+    queryFn: () => userApi.getLeaderboard(),
+    select: (res) => res.data.data,
   });
 }
 

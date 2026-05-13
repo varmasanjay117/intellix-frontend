@@ -131,6 +131,7 @@ export interface SolutionAnswer {
 export interface SubmitAttemptResponse {
   showResult: boolean;
   showSolution: boolean;
+  updatedPoints?: number | null;
   totalScore?: number;
   totalMarks?: number;
   isPassed?: boolean | null;

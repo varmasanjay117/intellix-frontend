@@ -7,6 +7,7 @@ import type { SubmitAttemptInput } from "@/types/live-assessment.types";
  */
 const publicClient = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:8000/api/v1",
+  withCredentials: true,
   headers: { "Content-Type": "application/json" },
 });
 

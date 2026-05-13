@@ -10,6 +10,7 @@ const SEGMENT_LABELS: Record<string, string> = {
   levels: "Levels",
   topics: "Topics",
   dashboard: "Dashboard",
+  leaderboard: "Leaderboard",
   settings: "Settings",
 };
 

@@ -1,6 +1,13 @@
 import { AxiosResponse } from "axios";
 import apiClient from "./axios";
-import { ApiResponse, PaginatedApiResponse, Role, User } from "@/types/user.types";
+import {
+  ApiResponse,
+  LeaderboardEntry,
+  PaginatedApiResponse,
+  Role,
+  User,
+  UserPoints,
+} from "@/types/user.types";
 import { CreateUserInput, UpdateUserInput } from "@/schemas/user.schema";
 
 export const userApi = {
@@ -10,8 +17,14 @@ export const userApi = {
   getById: (id: string): Promise<AxiosResponse<ApiResponse<User>>> =>
     apiClient.get(`/users/${id}`),
 
+  getPoints: (id: string): Promise<AxiosResponse<ApiResponse<UserPoints>>> =>
+    apiClient.get(`/users/${id}/points`),
+
   getRoles: (): Promise<AxiosResponse<ApiResponse<Role[]>>> =>
     apiClient.get("/users/roles"),
+
+  getLeaderboard: (): Promise<AxiosResponse<ApiResponse<LeaderboardEntry[]>>> =>
+    apiClient.get("/leaderboard"),
 
   create: (data: CreateUserInput): Promise<AxiosResponse<ApiResponse<User>>> =>
     apiClient.post("/users", data),
