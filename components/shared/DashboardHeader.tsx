@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { Breadcrumb, BreadcrumbItem } from "./Breadcrumb";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Notification03Icon, UserCircleIcon } from "@hugeicons/core-free-icons";
+import { ThemeToggle } from "./ThemeToggle";
 
 const SEGMENT_LABELS: Record<string, string> = {
   courses: "Courses",
@@ -66,6 +67,7 @@ export function DashboardHeader() {
 
       {/* Right: actions */}
       <div className="flex items-center gap-1">
+        <ThemeToggle />
         <button className="relative flex h-8 w-8 cursor-pointer items-center justify-center text-muted-foreground hover:bg-accent hover:text-foreground transition-colors">
           <HugeiconsIcon icon={Notification03Icon} size={17} />
           <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 bg-primary" />
